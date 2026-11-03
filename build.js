@@ -282,11 +282,38 @@ function readTreeFlat(dirAbs, skip = [], trail = []) {
   return out;
 }
 
+/**
+ * Notes are filed as content/other/notes/<Section>/<Course>/*.md — each top-level
+ * folder becomes its own group on /other/, and the course folder labels the cards.
+ * A section named here gets that blurb and that position; any other folder is
+ * appended alphabetically, so adding one needs no code change.
+ */
+const NOTE_SECTIONS = [
+  { name: 'Highschool', note: 'Physics C coursework, written out properly.' },
+];
+
+const noteSectionRank = name => {
+  if (!name) return NOTE_SECTIONS.length + 1;          // loose files sort last
+  const i = NOTE_SECTIONS.findIndex(s => s.name.toLowerCase() === name.toLowerCase());
+  return i === -1 ? NOTE_SECTIONS.length : i;
+};
+
+/** Section, then course, then filename — so a "(1)" prefix still sets the run. */
+function sortNotes(entries) {
+  const cmp = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
+  return entries.sort((a, b) => {
+    const sa = a.trail[0] || '', sb = b.trail[0] || '';
+    if (sa !== sb) return noteSectionRank(sa) - noteSectionRank(sb) || cmp(sa, sb);
+    const ca = a.trail.slice(1).join('/'), cb = b.trail.slice(1).join('/');
+    return ca !== cb ? cmp(ca, cb) : cmp(a.file, b.file);
+  });
+}
+
 /** Thumbnail file matching the entry's filename in assets/thumbnails/. */
 function thumbFor(entry, width = 900) {
   const dir = path.join(ASSETS, 'thumbnails');
   if (!exists(dir)) return null;
-  const want = entry.file.replace(/\.md$/i, '').toLowerCase();
+  const want = stripOrderPrefix(entry.file.replace(/\.md$/i, '')).toLowerCase();
   for (const f of fs.readdirSync(dir)) {
     const base = f.replace(/\.[^.]+$/, '').toLowerCase();
     if (base === want || md.slugify(base) === entry.slug) {
@@ -344,7 +371,7 @@ function imageAsset(name, width, quality = 80) {
 function pdfFor(entry) {
   const dir = path.join(ASSETS, 'pdfs');
   if (!exists(dir)) return null;
-  const want = entry.file.replace(/\.md$/i, '').toLowerCase();
+  const want = stripOrderPrefix(entry.file.replace(/\.md$/i, '')).toLowerCase();
   for (const f of fs.readdirSync(dir)) {
     if (f.replace(/\.[^.]+$/, '').toLowerCase() === want) {
       return { href: toUrl(path.join('assets', 'pdfs', f)),
@@ -366,7 +393,7 @@ const photoDocs   = readDir(path.join(CONTENT, 'art', 'photography'));
 const musicDocs   = readDir(path.join(CONTENT, 'art', 'music'));
 const lore        = readTreeFlat(path.join(CONTENT, 'art', 'worldbuild'), ['Tools']);
 
-const notes       = readDir(path.join(CONTENT, 'other', 'notes'));
+const notes       = sortNotes(readTreeFlat(path.join(CONTENT, 'other', 'notes')));
 const reviews     = readDir(path.join(CONTENT, 'other', 'reviews'));
 const writing     = readDir(path.join(CONTENT, 'other', 'writing'));
 
@@ -756,19 +783,43 @@ for (const l of loreEntries) {
 
 // ── /other/ ───────────────────────────────────────────
 {
-  const noteItems = notes.map(n => {
+  const noteCard = n => {
     const pdf = pdfFor(n);
+    const course = n.trail.slice(1).join(' · ');
     return {
       title: n.title, description: n.description, href: n.slug + '/',
-      image: coverFor(n, 900), tags: pdf ? ['PDF · ' + pdf.size + ' MB'] : [],
+      image: coverFor(n, 900),
+      tags: [course, pdf ? 'PDF · ' + pdf.size + ' MB' : ''].filter(Boolean),
     };
-  });
+  };
+
+  const bySection = new Map();
+  for (const n of notes) {
+    const key = n.trail[0] || '';
+    if (!bySection.has(key)) bySection.set(key, []);
+    bySection.get(key).push(n);
+  }
+
+  // The first section keeps id="notes", so links into the chapter still land.
+  const noteGroups = bySection.size
+    ? [...bySection].map(([name, entries], i) => {
+        const conf = NOTE_SECTIONS.find(x => x.name.toLowerCase() === name.toLowerCase());
+        const courses = [...new Set(entries.map(x => x.trail.slice(1).join(' · ')).filter(Boolean))];
+        return T.group({
+          id: i === 0 ? 'notes' : 'notes-' + md.slugify(name || 'notes'),
+          title: name ? 'Notes · ' + name : 'Notes',
+          note: conf ? conf.note : (courses.join(' · ') || 'Written out properly.'),
+          items: entries.map(noteCard),
+        });
+      }).join('')
+    : T.group({ id: 'notes', title: 'Notes', items: [],
+        empty: 'No notes published yet. Drop a .md file in content/other/notes/ and rebuild.' });
 
   const main = T.chapterHead({
     num: '04', title: 'Other',
     lede: 'The overflow drawer — physics notes, longer writing, and reviews of things worth reviewing.',
   })
-  + T.group({ id: 'notes', title: 'Notes', note: 'Physics C coursework, written out properly.', items: noteItems })
+  + noteGroups
   + T.group({ id: 'reviews', title: 'Reviews', note: 'Games, records and films that earned the words.',
       items: reviews.map(x => ({ title: x.title, description: x.description, href: x.slug + '/', image: coverFor(x, 900) })),
       empty: 'No reviews published yet. Drop a .md file in content/other/reviews/ and rebuild.' })
@@ -794,7 +845,10 @@ for (const n of [...notes, ...reviews, ...writing]) {
   writePage(`other/${n.slug}/index.html`, T.shell({
     title: n.title, description: n.description, depth: 2, active: 'other', site: siteFor(2),
     main: T.article({
-      title: n.title, kicker: notes.includes(n) ? 'Notes' : reviews.includes(n) ? 'Review' : 'Writing',
+      title: n.title,
+      kicker: notes.includes(n)
+        ? ['Notes', ...(n.trail || [])].join(' · ')
+        : reviews.includes(n) ? 'Review' : 'Writing',
       description: n.description, specs: n.specs, links,
       body: r.html + embed, headings: r.headings,
       backHref: '../', backLabel: 'Other',
