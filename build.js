@@ -74,6 +74,13 @@ const HOME_SHAPES = [
   { shape: 'torus-knot',     label: 'Other',    href: 'other/',    glow: '#a8237a' },
 ];
 
+/** Project categories, in page order. Each is a folder in content/projects/. */
+const PROJECT_GROUPS = [
+  { dir: 'software', title: 'Software' },
+  { dir: 'hardware', title: 'Hardware' },
+  { dir: 'gamedev',  title: 'Game dev' },
+];
+
 /** Explicit album order — newest trips first. Unlisted albums follow alphabetically. */
 const PHOTO_ORDER = [
   'monroe-2026', 'boston-2026', 'spain-2025',
@@ -401,9 +408,8 @@ function pdfFor(entry) {
 
 console.log('\n  Vivaan Kaushal — site build\n  ' + '─'.repeat(42));
 
-const gamedev     = readDir(path.join(CONTENT, 'projects', 'gamedev'));
-const electronics = readDir(path.join(CONTENT, 'projects', 'electronics'));
-const projects    = [...gamedev, ...electronics];
+const projectGroups = PROJECT_GROUPS.map(g => ({ ...g, items: readDir(path.join(CONTENT, 'projects', g.dir)) }));
+const projects      = projectGroups.flatMap(g => g.items);
 
 const photoDocs   = readDir(path.join(CONTENT, 'art', 'photography'));
 const musicDocs   = readDir(path.join(CONTENT, 'art', 'music'));
@@ -557,24 +563,11 @@ const photoCount = albums.reduce((n, a) => n + a.count, 0);
 
 function buildPages() {
 
-/** A project as a row on /projects/. */
-function projectRow(p) {
-  const archived = /cancel/i.test(p.status) || /cancel/i.test(p.slug);
-  return {
-    title: p.title,
-    description: p.description,
-    href: p.slug + '/',
-    image: coverFor(p, 900),
-    meta: archived ? 'Archived' : (p.status || ''),
-    dim: archived,
-  };
-}
-
-/** The section's home-page shape, drawn spinning beside its title. */
-function emblemFor(section, depth) {
+/** The section's home-page shape, as a path from the site root — or null. */
+function emblemFor(section) {
   const s = HOME_SHAPES.find(h => h.href === section + '/');
   if (!s || !exists(path.join(ROOT, 'ASCIIShapes', s.shape + '.js'))) return null;
-  return T.rel(depth) + `ASCIIShapes/${s.shape}.js`;
+  return `ASCIIShapes/${s.shape}.js`;
 }
 
 /** Previous / next among sibling pages: entry i of `list`, each at ../<slug>/. */
@@ -583,123 +576,7 @@ function neighbours(list, i) {
   return { prev: at(i - 1), next: at(i + 1) };
 }
 
-// ── / ─────────────────────────────────────────────────
-{
-  const shapes = HOME_SHAPES.filter(s => {
-    if (exists(path.join(ROOT, 'ASCIIShapes', s.shape + '.js'))) return true;
-    if (!DRY) console.log(`  ! home shape not found: ASCIIShapes/${s.shape}.js (${s.label})`);
-    return false;
-  }).map(s => ({ ...s, src: `ASCIIShapes/${s.shape}.js` }));
-
-  writePage('index.html', T.home({
-    site: SITE, shapes,
-    ogImage: influences.length ? influences[0].src : null,
-  }));
-}
-
-// ── /projects/ ────────────────────────────────────────
-{
-  const emblem = emblemFor('projects', 1);
-  const main = T.head({ title: 'Projects', section: true, emblem })
-    + T.group({ id: 'gamedev', title: 'Game development', count: gamedev.length,
-        body: T.rows(gamedev.map(projectRow)) || T.empty('Nothing here yet.') })
-    + T.group({ id: 'electronics', title: 'Electronics', count: electronics.length,
-        body: T.rows(electronics.map(projectRow)) || T.empty('Nothing here yet.') });
-
-  writePage('projects/index.html', T.shell({
-    title: 'Projects', description: 'Games and electronics projects by Vivaan Kaushal, with full build documentation.',
-    at: 'projects', section: 'projects', site: siteFor(1), main: T.reroot(main, 1), emblem: !!emblem,
-  }));
-}
-
-projects.forEach((p, i) => {
-  const r = body(p.bodyMd, 2);
-  const hero = coverFor(p, 1400);
-  writePage(`projects/${p.slug}/index.html`, T.shell({
-    title: p.title, description: p.description, at: `projects/${p.slug}`, section: 'projects',
-    site: siteFor(2), ogImage: hero,
-    main: T.article({
-      kind: gamedev.includes(p) ? 'Game development' : 'Electronics',
-      title: p.title, description: p.description,
-      specs: p.specs, links: p.links,
-      body: r.html, headings: r.headings,
-      hero: hero ? T.rel(2) + hero : null,
-      ...neighbours(projects, i),
-    }),
-  }));
-});
-
-// ── /art/ ─────────────────────────────────────────────
-{
-  const emblem = emblemFor('art', 1);
-  const main = T.head({ title: 'Art', section: true, emblem }) + T.rows([
-    { title: 'Photography', href: 'photography/',
-      description: 'Shot across Spain, Japan, the Dominican Republic and home.',
-      image: albums.length ? albums[0].photos[0].thumb : null, meta: `${photoCount} photos` },
-    { title: 'Music', href: 'music/',
-      description: 'Instrumental and soundtrack work, released as Runox.',
-      image: imageAsset('MusicCover', 900), meta: 'Runox' },
-    { title: 'Baroque', href: 'worldbuild/',
-      description: loreOverview ? loreOverview.description : 'A world I have been writing for years.',
-      image: null, meta: `${loreEntries.length} entries` },
-  ]);
-
-  writePage('art/index.html', T.shell({
-    title: 'Art', description: 'Photography, music as Runox, and the Baroque worldbuilding project.',
-    at: 'art', section: 'art', site: siteFor(1), main: T.reroot(main, 1), emblem: !!emblem,
-  }));
-}
-
-// ── /art/photography/ ─────────────────────────────────
-{
-  const main = T.head({ kind: 'Art', title: 'Photography',
-      meta: `${photoCount} photographs · ${albums.length} albums` })
-    + T.tiles(albums.map(a => ({ title: a.title, href: a.slug + '/', image: a.photos[0].thumb, meta: String(a.count) })));
-
-  writePage('art/photography/index.html', T.shell({
-    title: 'Photography', description: `${photoCount} photographs by Vivaan Kaushal.`,
-    at: 'art/photography', section: 'art', site: siteFor(2), main: T.reroot(main, 2),
-    ogImage: albums.length ? albums[0].photos[0].large : null,
-  }));
-}
-
-albums.forEach((a, i) => {
-  const main = T.album({
-    title: a.title, description: a.description,
-    photos: a.photos.map(p => ({
-      thumb: T.rel(3) + p.thumb,
-      large: T.rel(3) + p.large,
-      w: (dimensions[p.thumb] || {}).w, h: (dimensions[p.thumb] || {}).h,
-    })),
-    ...neighbours(albums, i),
-  });
-  writePage(`art/photography/${a.slug}/index.html`, T.shell({
-    title: a.title, description: a.description || `${a.count} photographs from ${a.title}.`,
-    at: `art/photography/${a.slug}`, section: 'art', site: siteFor(3), main, ogImage: a.photos[0].large,
-  }));
-});
-
-// ── /art/music/ ───────────────────────────────────────
-{
-  const cover = imageAsset('MusicCover', 900);
-  const main = T.music({
-    tracks: tracks.map(t => ({ ...t, src: T.rel(2) + t.src })),
-    intro: 'Instrumental and soundtrack music, heavily shaped by Chris Christodoulou.',
-    spotify: SITE.spotify,
-    spotifyEmbed: spotifyEmbedUrl(SITE.spotify),
-    releases: (SITE.releases || [])
-      .map(r => ({ ...r, embed: spotifyEmbedUrl(r.url) }))
-      .filter(r => r.embed),
-  });
-  writePage('art/music/index.html', T.shell({
-    title: 'Music', description: 'Instrumental and soundtrack music by Vivaan Kaushal, released as Runox.',
-    at: 'art/music', section: 'art', site: siteFor(2), main, ogImage: cover,
-  }));
-}
-
-// ── /art/worldbuild/ ──────────────────────────────────
-
-// Category order on the index is also the reading order for previous / next.
+// Baroque categories in index order — also the reading order for previous / next.
 const loreGroups = (() => {
   const byGroup = new Map();
   for (const l of loreEntries) {
@@ -719,6 +596,201 @@ const loreGroups = (() => {
 })();
 const loreSequence = loreGroups.flatMap(g => g.entries);
 
+// Notes are filed by school: one folder per section in content/other/notes/.
+const noteSections = (() => {
+  const by = new Map();
+  for (const n of notes) {
+    const key = n.trail[0] || '';
+    if (!by.has(key)) by.set(key, []);
+    by.get(key).push(n);
+  }
+  return [...by].map(([name, entries]) => ({ name, entries }));
+})();
+
+const releases = (SITE.releases || [])
+  .map(r => ({ ...r, embed: spotifyEmbedUrl(r.url) }))
+  .filter(r => r.embed);
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// ── The site tree ─────────────────────────────────────
+// Everything the column browser shows. A node with `children` is a folder; a node
+// with `href` opens a page (a folder can have both). Paths are from the site root.
+
+const tree = [
+  { key: 'art', title: 'Art', emblem: emblemFor('art'),
+    about: 'Photography, music as Runox, and the Baroque worldbuilding project.',
+    children: [
+      { key: 'photography', title: 'Photography', href: 'art/photography/',
+        description: 'Shot across Spain, Japan, the Dominican Republic and home.',
+        meta: `${plural(albums.length, 'album')} · ${photoCount} photos`,
+        image: albums.length ? albums[0].photos[0].thumb : null,
+        children: albums.map(a => ({
+          key: a.slug, title: a.title, href: `art/photography/${a.slug}/`,
+          kind: 'Photography', meta: `${a.count} photos`,
+          image: a.photos[0].thumb, description: a.description,
+        })) },
+      { key: 'music', title: 'Music', href: 'art/music/', kind: 'Art',
+        description: 'Instrumental and soundtrack work, released as Runox.',
+        meta: [plural(releases.length, 'release'), plural(tracks.length, 'track')].join(' · '),
+        image: imageAsset('MusicCover', 900) },
+      { key: 'baroque', title: 'Baroque', href: 'art/worldbuild/',
+        description: loreOverview ? loreOverview.description : 'A world I have been writing for years.',
+        meta: `${loreEntries.length} ${loreEntries.length === 1 ? 'entry' : 'entries'}`,
+        children: loreGroups.flatMap(g => g.entries.map((l, i) => ({
+          key: l.slug, title: l.title, href: `art/worldbuild/${l.slug}/`,
+          kind: 'Baroque · ' + g.title, description: l.description,
+          divider: i === 0 ? g.title : undefined,
+        }))) },
+    ] },
+
+  { key: 'projects', title: 'Projects', emblem: emblemFor('projects'),
+    about: 'Software, hardware and games by Vivaan Kaushal, with full build documentation.',
+    children: projectGroups.map(g => ({
+      key: g.dir, title: g.title, meta: plural(g.items.length, 'project'),
+      children: g.items.map(p => {
+        const archived = /cancel/i.test(p.status) || /cancel/i.test(p.slug);
+        return {
+          key: p.slug, title: p.title, href: `projects/${p.slug}/`,
+          kind: g.title, meta: archived ? 'Archived' : (p.status || ''), dim: archived,
+          image: coverFor(p, 900), description: p.description,
+        };
+      }),
+    })) },
+
+  { key: 'other', title: 'Other', emblem: emblemFor('other'),
+    about: 'Notes, writing and reviews by Vivaan Kaushal.',
+    children: [
+      ...noteSections.map(s => ({
+        key: md.slugify(s.name || 'notes'), title: s.name ? 'Notes · ' + s.name : 'Notes',
+        meta: plural(s.entries.length, 'note'),
+        children: s.entries.map(n => ({
+          key: n.slug, title: n.title, href: `other/${n.slug}/`,
+          kind: ['Notes', ...n.trail].join(' · '), meta: n.trail.slice(1).join(' · '),
+          image: coverFor(n, 900), description: n.description,
+        })),
+      })),
+      ...[['reviews', 'Reviews', 'Review', reviews], ['writing', 'Writing', 'Writing', writing]]
+        .filter(([, , , list]) => list.length)
+        .map(([key, title, kind, list]) => ({
+          key, title, meta: plural(list.length, 'piece'),
+          children: list.map(x => ({
+            key: x.slug, title: x.title, href: `other/${x.slug}/`, kind,
+            image: coverFor(x, 900), description: x.description,
+          })),
+        })),
+    ] },
+
+  { key: 'about', title: 'About', href: 'about/', kind: 'Vivaan Kaushal', description: SITE.tagline },
+];
+
+/**
+ * Where each page sits in the tree: the path bar along its top, and where "close"
+ * goes — back to the browser with this page's entry selected.
+ */
+const places = new Map();
+for (const s of tree) {
+  if (!s.children) { places.set(s.href, { trail: [{ label: s.title }], close: '' }); continue; }
+  const up = { label: s.title, href: `${s.key}/` };
+  for (const g of s.children) {
+    if (g.href) places.set(g.href, { trail: [up, { label: g.title }], close: `${s.key}/#${g.key}` });
+    for (const x of g.children || []) {
+      const back = `${s.key}/#${g.key}/${x.key}`;
+      places.set(x.href, { trail: [up, { label: g.title, href: back }, { label: x.title }], close: back });
+    }
+  }
+}
+const placeOf = href => places.get(href) || { trail: [], close: '' };
+
+// ── / ─────────────────────────────────────────────────
+{
+  const shapes = HOME_SHAPES.filter(s => {
+    if (exists(path.join(ROOT, 'ASCIIShapes', s.shape + '.js'))) return true;
+    if (!DRY) console.log(`  ! home shape not found: ASCIIShapes/${s.shape}.js (${s.label})`);
+    return false;
+  }).map(s => ({ ...s, src: `ASCIIShapes/${s.shape}.js` }));
+
+  writePage('index.html', T.home({
+    site: SITE, shapes,
+    ogImage: influences.length ? influences[0].src : null,
+  }));
+}
+
+// ── /art/, /projects/, /other/ — the column browser ───
+for (const s of tree.filter(x => x.children)) {
+  writePage(`${s.key}/index.html`, T.shell({
+    title: s.title, description: s.about, at: s.key, section: s.key, site: siteFor(1),
+    browser: true,
+    main: T.browser({ tree, section: s.key, links: siteFor(1).links }),
+  }));
+}
+
+// ── Projects ──────────────────────────────────────────
+projects.forEach((p, i) => {
+  const r = body(p.bodyMd, 2);
+  const hero = coverFor(p, 1400);
+  writePage(`projects/${p.slug}/index.html`, T.shell({
+    title: p.title, description: p.description, at: `projects/${p.slug}`, section: 'projects',
+    place: placeOf(`projects/${p.slug}/`), site: siteFor(2), ogImage: hero,
+    main: T.article({
+      kind: projectGroups.find(g => g.items.includes(p)).title,
+      title: p.title, description: p.description,
+      specs: p.specs, links: p.links,
+      body: r.html, headings: r.headings,
+      hero: hero ? T.rel(2) + hero : null,
+      ...neighbours(projects, i),
+    }),
+  }));
+});
+
+// ── Photography ───────────────────────────────────────
+{
+  const main = T.head({ kind: 'Art', title: 'Photography',
+      meta: `${photoCount} photographs · ${albums.length} albums` })
+    + T.tiles(albums.map(a => ({ title: a.title, href: a.slug + '/', image: a.photos[0].thumb, meta: String(a.count) })));
+
+  writePage('art/photography/index.html', T.shell({
+    title: 'Photography', description: `${photoCount} photographs by Vivaan Kaushal.`,
+    at: 'art/photography', section: 'art', place: placeOf('art/photography/'),
+    site: siteFor(2), main: T.reroot(main, 2),
+    ogImage: albums.length ? albums[0].photos[0].large : null,
+  }));
+}
+
+albums.forEach((a, i) => {
+  const main = T.album({
+    title: a.title, description: a.description,
+    photos: a.photos.map(p => ({
+      thumb: T.rel(3) + p.thumb,
+      large: T.rel(3) + p.large,
+      w: (dimensions[p.thumb] || {}).w, h: (dimensions[p.thumb] || {}).h,
+    })),
+    ...neighbours(albums, i),
+  });
+  writePage(`art/photography/${a.slug}/index.html`, T.shell({
+    title: a.title, description: a.description || `${a.count} photographs from ${a.title}.`,
+    at: `art/photography/${a.slug}`, section: 'art', place: placeOf(`art/photography/${a.slug}/`),
+    site: siteFor(3), main, ogImage: a.photos[0].large,
+  }));
+});
+
+// ── Music ─────────────────────────────────────────────
+{
+  const cover = imageAsset('MusicCover', 900);
+  const main = T.music({
+    tracks: tracks.map(t => ({ ...t, src: T.rel(2) + t.src })),
+    intro: 'Instrumental and soundtrack music, heavily shaped by Chris Christodoulou.',
+    spotify: SITE.spotify,
+    spotifyEmbed: spotifyEmbedUrl(SITE.spotify),
+    releases,
+  });
+  writePage('art/music/index.html', T.shell({
+    title: 'Music', description: 'Instrumental and soundtrack music by Vivaan Kaushal, released as Runox.',
+    at: 'art/music', section: 'art', place: placeOf('art/music/'), site: siteFor(2), main, ogImage: cover,
+  }));
+}
+
+// ── Baroque ───────────────────────────────────────────
 {
   const ov = loreOverview ? body(loreOverview.bodyMd, 2) : { html: '' };
   const groups = loreGroups.map(g => ({
@@ -728,7 +800,7 @@ const loreSequence = loreGroups.flatMap(g => g.entries);
 
   writePage('art/worldbuild/index.html', T.shell({
     title: 'Baroque', description: loreOverview ? loreOverview.description : 'A worldbuilding project.',
-    at: 'art/worldbuild', section: 'art', site: siteFor(2),
+    at: 'art/worldbuild', section: 'art', place: placeOf('art/worldbuild/'), site: siteFor(2),
     main: T.worldbuild({ overviewHtml: ov.html, groups }),
   }));
 }
@@ -737,7 +809,7 @@ loreSequence.forEach((l, i) => {
   const r = body(l.bodyMd, 3);
   writePage(`art/worldbuild/${l.slug}/index.html`, T.shell({
     title: l.title, description: l.description, at: `art/worldbuild/${l.slug}`, section: 'art',
-    site: siteFor(3),
+    place: placeOf(`art/worldbuild/${l.slug}/`), site: siteFor(3),
     main: T.article({
       kind: 'Baroque · ' + (l.trail.join(' / ') || 'Codex'),
       title: l.title, description: l.description, specs: l.specs, links: l.links,
@@ -747,7 +819,7 @@ loreSequence.forEach((l, i) => {
   }));
 });
 
-// ── /about/ ───────────────────────────────────────────
+// ── About ─────────────────────────────────────────────
 {
   const r = intro ? body(intro.bodyMd, 1) : { html: '' };
   const facts = [
@@ -762,6 +834,7 @@ loreSequence.forEach((l, i) => {
   const main = T.about({
     introHtml: r.html,
     facts,
+    links: siteFor(1).links,
     influences: influences.map(i => ({
       ...i,
       src: T.rel(1) + i.src,
@@ -770,47 +843,13 @@ loreSequence.forEach((l, i) => {
     })),
   });
   writePage('about/index.html', T.shell({
-    title: 'About', description: SITE.tagline, at: 'about', section: 'about',
+    title: 'About', description: SITE.tagline, at: 'about', section: 'about', place: placeOf('about/'),
     site: siteFor(1), main: T.reroot(main, 1),
     ogImage: influences.length ? influences[0].src : null,
   }));
 }
 
-// ── /other/ ───────────────────────────────────────────
-{
-  const emblem = emblemFor('other', 1);
-  const pieceRow = x => ({
-    title: x.title, description: x.description, href: x.slug + '/',
-    image: coverFor(x, 900), meta: (x.trail || []).slice(1).join(' · '),
-  });
-
-  const bySection = new Map();
-  for (const n of notes) {
-    const key = n.trail[0] || '';
-    if (!bySection.has(key)) bySection.set(key, []);
-    bySection.get(key).push(n);
-  }
-
-  // The first notes section keeps id="notes", so links into the page still land.
-  const groups = [
-    ...[...bySection].map(([name, entries], i) => T.group({
-      id: i === 0 ? 'notes' : 'notes-' + md.slugify(name || 'notes'),
-      title: name ? 'Notes · ' + name : 'Notes', count: entries.length,
-      body: T.rows(entries.map(pieceRow)),
-    })),
-    reviews.length ? T.group({ id: 'reviews', title: 'Reviews', count: reviews.length, body: T.rows(reviews.map(pieceRow)) }) : '',
-    writing.length ? T.group({ id: 'writing', title: 'Writing', count: writing.length, body: T.rows(writing.map(pieceRow)) }) : '',
-  ].filter(Boolean);
-
-  const main = T.head({ title: 'Other', section: true, emblem })
-    + (groups.join('\n') || T.empty('Nothing here yet.'));
-
-  writePage('other/index.html', T.shell({
-    title: 'Other', description: 'Notes, writing and reviews by Vivaan Kaushal.',
-    at: 'other', section: 'other', site: siteFor(1), main: T.reroot(main, 1), emblem: !!emblem,
-  }));
-}
-
+// ── Notes, reviews, writing ───────────────────────────
 for (const list of [notes, reviews, writing]) {
   list.forEach((n, i) => {
     const r = body(n.bodyMd, 2);
@@ -823,7 +862,7 @@ for (const list of [notes, reviews, writing]) {
       : '';
     writePage(`other/${n.slug}/index.html`, T.shell({
       title: n.title, description: n.description, at: `other/${n.slug}`, section: 'other',
-      site: siteFor(2),
+      place: placeOf(`other/${n.slug}/`), site: siteFor(2),
       main: T.article({
         kind: notes.includes(n)
           ? ['Notes', ...(n.trail || [])].join(' · ')
@@ -907,7 +946,7 @@ runDerivations().then(({ made, skipped, pruned }) => {
   buildPages();
   const stale = pruneStalePages();
 
-  console.log(`  projects        ${String(projects.length).padStart(4)}  (${gamedev.length} game · ${electronics.length} electronics)`);
+  console.log(`  projects        ${String(projects.length).padStart(4)}  (${projectGroups.map(g => `${g.items.length} ${g.title.toLowerCase()}`).join(' · ')})`);
   console.log(`  photo albums    ${String(albums.length).padStart(4)}  (${photoCount} photographs)`);
   console.log(`  lore entries    ${String(loreEntries.length).padStart(4)}`);
   console.log(`  tracks          ${String(tracks.length).padStart(4)}`);

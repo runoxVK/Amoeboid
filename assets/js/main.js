@@ -7,6 +7,10 @@
 (function () {
   'use strict';
 
+  // A long path on a narrow screen: show its end, where you are.
+  var path = document.querySelector('.pathbar__path');
+  if (path) path.scrollLeft = path.scrollWidth;
+
   // ── Photo viewer ────────────────────────────────────
   (function () {
     var grid = document.querySelector('[data-lightbox]');

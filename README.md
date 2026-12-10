@@ -24,8 +24,9 @@ and the site works with JavaScript disabled.
 
 | Folder | Becomes |
 | --- | --- |
-| `content/projects/gamedev/` | `/projects/<slug>/` — game development |
-| `content/projects/electronics/` | `/projects/<slug>/` — electronics |
+| `content/projects/software/` | `/projects/<slug>/` — software |
+| `content/projects/hardware/` | `/projects/<slug>/` — hardware |
+| `content/projects/gamedev/` | `/projects/<slug>/` — game dev |
 | `content/art/photography/<album>.md` | description for the matching `assets/images/photo/<album>/` folder |
 | `content/art/music/<track>.md` | title + notes for the matching file in `assets/music/` |
 | `content/art/worldbuild/` | `/art/worldbuild/<slug>/` — Baroque, one page per entry |
@@ -34,6 +35,14 @@ and the site works with JavaScript disabled.
 | `content/other/notes/` | `/other/<slug>/` — with the PDF embedded if one matches |
 | `content/other/reviews/`, `content/other/writing/` | `/other/<slug>/` |
 
+## Finding your way around
+
+`/art/`, `/projects/` and `/other/` are one column browser: sections, then folders,
+then entries, with a preview of the selection. It is built from a single tree in
+`build.js` (`const tree`) — a new entry appears in it automatically. Every page you open
+from it reads full width under a file path (`~ / projects / hardware / …`), and **Close**
+goes back to the browser with that entry selected.
+
 ## Adding things
 
 **A home-page shape.** Drop the shape's `.js` file in `ASCIIShapes/` and add a line to
@@ -41,9 +50,9 @@ and the site works with JavaScript disabled.
 label that appears on hover. Shapes import `../lib/kit.js` (the grid they draw into);
 they are animated, floated and given their labels by `assets/home/home.js`. Rebuild.
 
-**A project.** Drop a `.md` file in `content/projects/gamedev/` or
-`content/projects/electronics/`. Optionally add `assets/thumbnails/<same-name>.<ext>`
-for the card image. Rebuild.
+**A project.** Drop a `.md` file in `content/projects/software/`, `hardware/` or
+`gamedev/`. The categories and their order are `PROJECT_GROUPS` in `build.js`.
+Optionally add `assets/thumbnails/<same-name>.<ext>` for the card image. Rebuild.
 
 Projects are listed in filename order, so the `(1)` `(2)` `(3)` prefix sets their
 position — editing a file never moves it. Give a new project the next number, or
@@ -145,6 +154,7 @@ ASCIIShapes/        the floating shapes on the home page, one per section
 assets/home/        the home page: CRT power-on, starfield, shapes, hover labels
 assets/css/main.css every page but home: the void, IBM Plex, one accent per section
 assets/js/main.js   photo viewer, contents highlighting (enhancement only)
+assets/js/browser.js the column browser on /art/, /projects/ and /other/
 assets/js/ascii.js  loads and draws the ASCII shapes (home page and section emblems)
 assets/js/emblem.js a section's shape spinning beside its title
 ```
