@@ -37,11 +37,17 @@ and the site works with JavaScript disabled.
 
 ## Finding your way around
 
-`/art/`, `/projects/` and `/other/` are one column browser: sections, then folders,
-then entries, with a preview of the selection. It is built from a single tree in
-`build.js` (`const tree`) — a new entry appears in it automatically. Every page you open
-from it reads full width under a file path (`~ / projects / hardware / …`), and **Close**
-goes back to the browser with that entry selected.
+`/art/`, `/projects/` and `/other/` are each a column browser for that one section:
+its folders, then their entries, with a preview. You can't jump between sections from
+inside one — that is what the home page is for (`~` in the path bar). Click a folder to
+see inside it, click an entry to open it; hovering previews. It is built from a single
+tree in `build.js` (`const tree`) — a new entry appears in it automatically. Every page
+you open reads full width under a file path (`~ / projects / hardware / …`), and
+**Close** goes back to the browser with that entry selected.
+
+Each section also has an ASCII background (`backdrop` in `HOME_SHAPES`), drawn very
+faintly behind all of its pages by `assets/js/backdrop.js`. Block characters in it are
+drawn as plain ASCII.
 
 ## Adding things
 
@@ -122,8 +128,8 @@ only changed sources are reprocessed. Delete `assets/derived/` to force a full r
 
 ## Config
 
-Everything site-wide lives in the `SITE` object at the top of `build.js`: tagline, social
-links, the Spotify artist URL, and `basePath` (`/` for the custom domain in `CNAME`; used
+Everything site-wide lives in the `SITE` object at the top of `build.js`: tagline, the
+home page's small about-me (`whoami` and `heroQuote`), social links, the Spotify artist URL, and `basePath` (`/` for the custom domain in `CNAME`; used
 only by `404.html` — set it to `/Amoeboid/` if the site is ever served without the domain).
 
 `SITE.spotify` drives the Spotify button in the Music page header and the
@@ -155,6 +161,7 @@ assets/home/        the home page: CRT power-on, starfield, shapes, hover labels
 assets/css/main.css every page but home: the void, IBM Plex, one accent per section
 assets/js/main.js   photo viewer, contents highlighting (enhancement only)
 assets/js/browser.js the column browser on /art/, /projects/ and /other/
+assets/js/backdrop.js a section's faint ASCII background
 assets/js/ascii.js  loads and draws the ASCII shapes (home page and section emblems)
 assets/js/emblem.js a section's shape spinning beside its title
 ```

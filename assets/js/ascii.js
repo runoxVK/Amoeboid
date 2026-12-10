@@ -4,6 +4,9 @@
    ═══════════════════════════════════════════════════════ */
 
 export const GLYPH_FONT = '"Cascadia Mono", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace';
+
+/** Block shading drawn as plain ASCII, densest last. */
+export const BLOCKS_TO_ASCII = { '░': '.', '▒': ':', '▓': '+', '█': '#', '▀': '"', '▄': '_', '·': '.' };
 const STATIC = '.:-=+*#%@/\\|';
 
 /** Import a shape module (path relative to the page) and start its animation. */
@@ -28,8 +31,9 @@ export function noiseField(n, seed) {
  *   cw      cell width in CSS pixels (cells are twice as tall)
  *   reveal  0..1 while the shape materialises; cells resolve in `noise` order,
  *           with a band of static just ahead of them
+ *   map     characters to draw in place of others, e.g. BLOCKS_TO_ASCII
  */
-export function drawFrame(ctx, frame, palette, cw, { reveal = 1, noise = null, now = 0 } = {}) {
+export function drawFrame(ctx, frame, palette, cw, { reveal = 1, noise = null, now = 0, map = null } = {}) {
   const { cols, rows, ch, co } = frame;
   const chh = cw * 2;
   ctx.font = (cw / 0.55).toFixed(2) + 'px ' + GLYPH_FONT;
@@ -41,6 +45,7 @@ export function drawFrame(ctx, frame, palette, cw, { reveal = 1, noise = null, n
       const i = y * cols + x;
       let c = ch[i];
       if (c === ' ' || !c) continue;
+      if (map && map[c]) c = map[c];
       if (reveal < 1 && noise) {
         const nz = noise[i];
         if (nz > reveal + 0.14) continue;

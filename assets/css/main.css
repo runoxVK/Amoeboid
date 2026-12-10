@@ -59,6 +59,18 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .skip:focus { left: 12px; }
 
+/* ── Section background ─────────────────────────────── */
+
+/* The section's ASCII background (backdrop.js), barely there behind everything. */
+.backdrop {
+  position: fixed; inset: 0; z-index: -1;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+.backdrop.is-on { opacity: .3; }
+
 /* ── Path bar: along the top of every page ─────────── */
 
 .pathbar {
@@ -679,7 +691,7 @@ audio { display: block; width: 100%; height: 40px; }
 .col__divider:first-child { margin-top: 6px; }
 .col__empty { padding: 8px 20px; font: 400 12px/1.5 var(--mono); color: var(--dim); }
 
-.preview { overflow-y: auto; padding: clamp(28px, 3.5vw, 52px); }
+.preview { display: flex; flex-direction: column; overflow-y: auto; padding: clamp(28px, 3.5vw, 52px); }
 .pv { max-width: 560px; }
 .pv__media { aspect-ratio: 3 / 2; overflow: hidden; margin-bottom: 28px; background: var(--wash); }
 .pv__media img { width: 100%; height: 100%; object-fit: cover; }
@@ -696,7 +708,7 @@ audio { display: block; width: 100%; height: 40px; }
 .pv__open { margin-top: 30px; }
 
 /* A section on its own shows its shape, as on the home page. */
-.preview--section { display: grid; place-content: center; justify-items: center; text-align: center; }
+.preview--section { flex: 1; display: grid; place-content: center; justify-items: center; text-align: center; }
 .pv__emblem { width: clamp(180px, 22vw, 300px); aspect-ratio: 1; }
 .pv__emblem .emblem { display: block; width: 100%; height: 100%; }
 .pv__section {

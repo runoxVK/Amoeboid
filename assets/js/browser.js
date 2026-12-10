@@ -1,21 +1,22 @@
 /* ═══════════════════════════════════════════════════════
    browser.js — the column browser on /art/, /projects/ and /other/.
 
-   Sections, then their folders, then entries, each in its own column, with a
-   preview of the selection on the right. The selection lives in the URL:
-   the section is the page (/projects/), the rest is the hash (#hardware/the-robot),
-   so reloading, sharing and the back button all keep your place.
+   One section only: its folders, then their entries, each in a column, with
+   a preview on the right. The other sections are reached from the home page.
+   The selection lives in the URL hash (/projects/#hardware/the-robot), so
+   reloading, sharing and the back button all keep your place.
 
-   Desktop: click selects, clicking a selected entry (or Open, or Enter) opens it;
-            arrow keys move through the columns.
-   Phone:   one column at a time — tap a folder to go in, an entry to open it.
+   Click a folder to see inside it; click an entry to open it. Hovering an
+   entry previews it. Arrow keys move through the columns and Enter opens.
+   On a phone it is one column at a time.
    ═══════════════════════════════════════════════════════ */
 
 import { mountEmblem } from './emblem.js';
 
 const finder = document.querySelector('.finder');
-const tree = JSON.parse(document.getElementById('finder-data').textContent);
+const section = JSON.parse(document.getElementById('finder-data').textContent);
 const ROOT = finder.dataset.root;
+const HOME = ROOT;                            // the home page — the only way to another section
 const colsEl = finder.querySelector('.finder__cols');
 const countEl = finder.querySelector('.finder__count');
 const pathEl = document.querySelector('.pathbar__path');
@@ -26,15 +27,15 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-let path = [];                    // keys from the top: ['projects', 'hardware', 'the-robot']
-const emblems = new Map();        // one spinning shape per section, kept between renders
+let path = [];                    // keys below the section: ['hardware', 'the-robot']
+let emblem = null;                // the section's spinning shape, kept between renders
 
 // ── The tree ──────────────────────────────────────────
 
 /** The nodes along a path of keys, stopping at the first key that does not exist. */
 function walk(keys) {
   const out = [];
-  let list = tree;
+  let list = section.children;
   for (const k of keys) {
     const n = (list || []).find((x) => x.key === k);
     if (!n) break;
@@ -48,7 +49,7 @@ function walk(keys) {
 function model() {
   const nodes = walk(path);
   path = nodes.map((n) => n.key);
-  const lists = [tree];
+  const lists = [section.children];
   for (const n of nodes) { if (n.children) lists.push(n.children); else break; }
   const last = nodes[nodes.length - 1];
   return {
@@ -60,31 +61,22 @@ function model() {
   };
 }
 
-/** The browser URL for a path: the section's own page, the rest in the hash. */
-function urlFor(keys) {
-  const top = tree.find((s) => s.key === keys[0]);
-  if (!top) return ROOT;
-  if (!top.children) return ROOT + top.href;
-  return ROOT + top.key + '/' + (keys.length > 1 ? '#' + keys.slice(1).join('/') : '');
-}
-
-function fromLocation() {
-  const segs = location.pathname.split('/').filter((s) => s && s !== 'index.html');
-  const top = tree.find((s) => s.key === segs[segs.length - 1]);
-  const rest = decodeURIComponent(location.hash.slice(1)).split('/').filter(Boolean);
-  return [top ? top.key : finder.dataset.section, ...rest];
-}
+const urlFor = (keys) => ROOT + section.key + '/' + (keys.length ? '#' + keys.join('/') : '');
+const fromLocation = () => decodeURIComponent(location.hash.slice(1)).split('/').filter(Boolean);
+const nodeFor = (depth, key) => {
+  const list = depth === 0 ? section.children : (walk(path)[depth - 1] || {}).children || [];
+  return list.find((n) => n.key === key);
+};
 
 // ── Drawing ───────────────────────────────────────────
 
 function column(list, depth, m) {
   const sel = m.nodes[depth];
-  const head = depth > 0
-    ? `<li class="col__head"><a class="col__back" href="${esc(urlFor(path.slice(0, depth - 1)))}" data-to="${depth - 1}" aria-label="Back">‹</a><span>${esc(m.nodes[depth - 1].title)}</span></li>`
-    : '';
+  // phones: a heading with a way back — to the parent folder, or home from the top
+  const up = depth === 0 ? HOME : urlFor(path.slice(0, depth - 1));
+  const head = `<li class="col__head"><a class="col__back" href="${esc(up)}"${depth > 0 ? ` data-to="${depth - 1}"` : ''} aria-label="${depth === 0 ? 'Home' : 'Back'}">‹</a><span>${esc(depth === 0 ? section.title : m.nodes[depth - 1].title)}</span></li>`;
   const items = list.length ? list.map((n) => {
-    const keys = [...path.slice(0, depth), n.key];
-    const href = n.children ? urlFor(keys) : ROOT + n.href;
+    const href = n.children ? urlFor([...path.slice(0, depth), n.key]) : ROOT + n.href;
     const cls = ['fi',
       n.children && 'is-folder',
       sel === n && (depth === m.nodes.length - 1 ? 'is-focus' : 'is-sel'),
@@ -100,38 +92,62 @@ function column(list, depth, m) {
   return `<ul class="col${depth === m.shown ? ' is-shown' : ''}" data-depth="${depth}">${head}${items}</ul>`;
 }
 
-function preview(m) {
-  const { nodes, last } = m;
-  if (!last) return '<div class="preview"></div>';
-
-  // A section on its own: its shape, as on the home page.
-  if (nodes.length === 1 && last.children) {
-    return `<div class="preview preview--section">
-      <div class="pv__emblem" data-emblem="${esc(last.key)}"></div>
-      <p class="pv__section">${esc(last.title)}</p>
-      <p class="pv__meta">${plural(last.children.length, 'folder')}</p>
+/** The preview pane: the section's shape when nothing is chosen, else `node`. */
+function previewHtml(node, parent) {
+  if (!node) {
+    return `<div class="preview--section">
+      <div class="pv__emblem"></div>
+      <p class="pv__section">${esc(section.title)}</p>
+      <p class="pv__meta">${plural(section.children.length, 'folder')}</p>
     </div>`;
   }
-
-  const parent = nodes[nodes.length - 2];
-  const kind = last.kind || (parent ? parent.title : '');
-  const kids = last.children;
-  const image = last.image || (kids && (kids.find((k) => k.image) || {}).image);
-  const meta = last.meta || (kids ? plural(kids.length, 'item') : '');
-  return `<div class="preview"><article class="pv">
+  const kids = node.children;
+  const kind = node.kind || (parent ? parent.title : section.title);
+  const image = node.image || (kids && (kids.find((k) => k.image) || {}).image);
+  const meta = node.meta || (kids ? plural(kids.length, 'item') : '');
+  return `<article class="pv">
     ${image ? `<div class="pv__media"><img src="${esc(ROOT + image)}" alt="" decoding="async"></div>` : ''}
     ${kind ? `<p class="pv__kind">${esc(kind)}</p>` : ''}
-    <h2 class="pv__title">${esc(last.title)}</h2>
+    <h2 class="pv__title">${esc(node.title)}</h2>
     ${meta ? `<p class="pv__meta">${esc(meta)}</p>` : ''}
-    ${last.description ? `<p class="pv__desc">${esc(last.description)}</p>` : ''}
+    ${node.description ? `<p class="pv__desc">${esc(node.description)}</p>` : ''}
     ${kids && !kids.length ? '<p class="pv__meta">Nothing here yet.</p>' : ''}
-    ${last.href ? `<a class="link pv__open" href="${esc(ROOT + last.href)}">Open <span aria-hidden="true">→</span></a>` : ''}
-  </article></div>`;
+    ${node.href ? `<a class="link pv__open" href="${esc(ROOT + node.href)}">Open <span aria-hidden="true">→</span></a>` : ''}
+  </article>`;
+}
+
+let previewEl = null;
+let previewing = null;            // the node the pane shows right now
+
+function showPreview(node, parent) {
+  if (!previewEl || node === previewing && previewEl.childElementCount) return;
+  previewing = node;
+  previewEl.innerHTML = previewHtml(node, parent);
+  const slot = previewEl.querySelector('.pv__emblem');
+  if (slot && section.emblem) {
+    if (!emblem) {
+      emblem = document.createElement('canvas');
+      emblem.className = 'emblem';
+      emblem.dataset.src = ROOT + section.emblem;
+      emblem.setAttribute('aria-hidden', 'true');
+      slot.appendChild(emblem);
+      mountEmblem(emblem);
+    } else slot.appendChild(emblem);
+  }
+}
+
+/** Back to previewing the selection, after hovering something else. */
+function showSelection() {
+  const m = model();
+  showPreview(m.last || null, m.nodes[m.nodes.length - 2]);
 }
 
 function renderPath(m) {
   if (!pathEl) return;
-  pathEl.innerHTML = [`<a href="${ROOT}" aria-label="Home">~</a>`].concat(m.nodes.map((n, i) =>
+  const top = m.nodes.length
+    ? `<a href="${esc(urlFor([]))}" data-to="0">${esc(section.title)}</a>`
+    : `<span aria-current="page">${esc(section.title)}</span>`;
+  pathEl.innerHTML = [`<a href="${HOME}" aria-label="Home">~</a>`, top].concat(m.nodes.map((n, i) =>
     i === m.nodes.length - 1
       ? `<span aria-current="page">${esc(n.title)}</span>`
       : `<a href="${esc(urlFor(path.slice(0, i + 1)))}" data-to="${i + 1}">${esc(n.title)}</a>`)).join(SEP);
@@ -140,33 +156,13 @@ function renderPath(m) {
 
 function render(focus) {
   const m = model();
-  const top = m.nodes[0];
-  if (top && top.children) {
-    document.body.className = `s-${top.key} is-browser`;
-    document.title = `${top.title} — Vivaan Kaushal`;
-  }
-
   colsEl.style.setProperty('--cols', m.lists.length);
-  colsEl.innerHTML = m.lists.map((list, d) => column(list, d, m)).join('') + preview(m);
+  colsEl.innerHTML = m.lists.map((list, d) => column(list, d, m)).join('') + '<div class="preview"></div>';
+  previewEl = colsEl.querySelector('.preview');
+  previewing = undefined;
+  showSelection();
   renderPath(m);
-  const n = m.lists[m.shown].length;
-  countEl.textContent = plural(n, 'item');
-
-  // The section's shape lives on between renders, so it keeps spinning.
-  const slot = colsEl.querySelector('.pv__emblem');
-  if (slot) {
-    const s = tree.find((x) => x.key === slot.dataset.emblem);
-    let canvas = emblems.get(s.key);
-    if (!canvas && s.emblem) {
-      canvas = document.createElement('canvas');
-      canvas.className = 'emblem';
-      canvas.dataset.src = ROOT + s.emblem;
-      canvas.setAttribute('aria-hidden', 'true');
-      emblems.set(s.key, canvas);
-      slot.appendChild(canvas);
-      mountEmblem(canvas);
-    } else if (canvas) slot.appendChild(canvas);
-  }
+  countEl.textContent = plural(m.lists[m.shown].length, 'item');
 
   if (narrow.matches) {
     if (focus) window.scrollTo(0, 0);
@@ -182,15 +178,10 @@ function render(focus) {
 // ── Moving around ─────────────────────────────────────
 
 function select(keys, focus = true) {
-  const newSection = keys[0] !== path[0];
   path = keys;
   render(focus);
-  const top = tree.find((s) => s.key === path[0]);
-  if (!top || !top.children) return;          // About and friends have no browser URL
   const url = new URL(urlFor(path), location.href).href;
-  if (url === location.href) return;
-  if (newSection) history.pushState(null, '', url);
-  else history.replaceState(null, '', url);
+  if (url !== location.href) history.replaceState(null, '', url);
 }
 
 const plainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
@@ -202,18 +193,23 @@ colsEl.addEventListener('click', (e) => {
 
   const a = e.target.closest('a.fi');
   if (!a) return;
-  const depth = +a.dataset.depth;
-  const { nodes } = model();
-  const list = depth === 0 ? tree : nodes[depth - 1].children;
-  const node = list.find((n) => n.key === a.dataset.key);
-  if (!node) return;
-  const keys = [...path.slice(0, depth), node.key];
-  // An entry opens on a phone, or when it is already selected; otherwise select it.
-  const already = path.length === keys.length && path[depth] === node.key;
-  if (!node.children && (narrow.matches || already)) return;
-  e.preventDefault();
-  select(keys);
+  const node = nodeFor(+a.dataset.depth, a.dataset.key);
+  if (!node || !node.children) return;       // an entry: the link opens it
+  e.preventDefault();                        // a folder: show what is inside
+  select([...path.slice(0, +a.dataset.depth), node.key]);
 });
+
+// Hovering an item previews it — a peek, nothing changes. Anywhere else in the
+// columns, or leaving them, the pane goes back to the selection.
+colsEl.addEventListener('pointerover', (e) => {
+  if (e.pointerType !== 'mouse' || narrow.matches) return;
+  const a = e.target.closest('a.fi');
+  if (a) {
+    const depth = +a.dataset.depth;
+    showPreview(nodeFor(depth, a.dataset.key), walk(path)[depth - 1]);
+  } else if (!e.target.closest('.preview')) showSelection();
+});
+colsEl.addEventListener('pointerleave', showSelection);
 
 if (pathEl) pathEl.addEventListener('click', (e) => {
   const to = e.target.closest('[data-to]');
@@ -233,9 +229,9 @@ document.addEventListener('keydown', (e) => {
     case 'ArrowDown': next = list[Math.min(list.length - 1, i + 1)]; next = next && [...path.slice(0, m.keys), next.key]; break;
     case 'ArrowUp':   next = list[Math.max(0, i - 1)];               next = next && [...path.slice(0, m.keys), next.key]; break;
     case 'ArrowRight': if (m.last && m.last.children && m.last.children.length) next = [...path, m.last.children[0].key]; break;
-    case 'ArrowLeft':  if (path.length > 1) next = path.slice(0, -1); break;
+    case 'ArrowLeft':  if (path.length) next = path.slice(0, -1); break;
     case 'Enter':
-      if (m.last && m.last.href) { e.preventDefault(); location.href = ROOT + m.last.href; return; }
+      if (m.last && !m.last.children && m.last.href) { e.preventDefault(); location.href = ROOT + m.last.href; return; }
       if (m.last && m.last.children && m.last.children.length) next = [...path, m.last.children[0].key];
       break;
     default: return;
@@ -244,7 +240,6 @@ document.addEventListener('keydown', (e) => {
   if (next) select(next);
 });
 
-addEventListener('popstate', () => { path = fromLocation(); render(false); });
 addEventListener('hashchange', () => { path = fromLocation(); render(false); });
 narrow.addEventListener('change', () => render(false));
 

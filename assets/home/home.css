@@ -105,6 +105,47 @@ html, body {
   .void.has-active .shape:not(.is-active) { opacity: 1; }
 }
 
+/* ── About me, small, in the corner ─────────────────── */
+
+.whoami {
+  position: fixed;
+  left: clamp(20px, 3vw, 40px);
+  bottom: clamp(16px, 3.5vh, 36px);
+  z-index: 3;                       /* above the glass, so the vignette doesn't swallow it */
+  max-width: min(400px, calc(100vw - 40px));
+  font: 400 11px/1.65 var(--mono);
+  letter-spacing: .05em;
+  color: rgba(233, 230, 220, .5);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 1.4s ease, transform 1.4s ease;
+}
+.void.is-arrived .whoami,
+.void-fallback .whoami,
+html:not(.js) .whoami { opacity: 1; transform: none; }
+
+.whoami p { margin: 0; }
+.whoami__name {
+  margin-bottom: 8px !important;
+  color: var(--ink);
+  letter-spacing: .32em;
+  text-transform: uppercase;
+}
+.whoami__quote { color: rgba(233, 230, 220, .36); }
+.whoami__more {
+  display: inline-flex; align-items: center; gap: .7em;
+  min-height: 40px;
+  margin-top: 4px;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  transition: color .2s;
+}
+.whoami__more span { transition: transform .25s ease; }
+.whoami__more:hover span { transform: translateX(4px); }
+.whoami__more:focus-visible { outline: 1px dashed rgba(233, 230, 220, .3); outline-offset: 4px; }
+
 /* ── The glass: scanlines and a vignette over everything ── */
 
 .void__scan,

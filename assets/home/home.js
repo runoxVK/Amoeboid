@@ -11,6 +11,7 @@ const TAU = Math.PI * 2;
 const root = document.documentElement;
 const voidEl = document.querySelector('.void');
 const field = voidEl.querySelector('.void__field');
+const whoami = voidEl.querySelector('.whoami');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -139,7 +140,9 @@ function layout() {
   const portrait = W / H < 0.9;
   // Portrait stacks the shapes; each gets an equal slot with room for its name below.
   const LABEL = 60;
-  const slot = (H * 0.9) / n;
+  // on a phone the about-me sits at the bottom: stack the shapes above it
+  const usable = portrait && whoami ? H - whoami.offsetHeight - 28 : H;
+  const slot = (usable * 0.9) / n;
   const size = portrait
     ? clamp(Math.min(W * 0.72, slot - LABEL), 110, 520)
     : clamp(Math.min((W * 0.74) / n, H * 0.56), 180, 560);
@@ -148,7 +151,7 @@ function layout() {
     let fx, fy;
     const at = s.el.dataset.at && !portrait ? s.el.dataset.at.split(',').map(Number) : null;
     if (at) [fx, fy] = at;
-    else if (portrait) { fx = 0.5 + (i % 2 ? 0.07 : -0.07); fy = (H * 0.05 + i * slot + (slot - LABEL) / 2) / H; }
+    else if (portrait) { fx = 0.5 + (i % 2 ? 0.07 : -0.07); fy = (usable * 0.05 + i * slot + (slot - LABEL) / 2) / H; }
     else { fx = 0.1 + ((i + 0.5) / n) * 0.8; fy = i % 2 ? 0.55 : 0.42; }
     s.cx = fx * W;
     s.cy = fy * H;
@@ -216,7 +219,12 @@ function setActive(s) {
 let lastNow = performance.now();
 let clock = 0;
 
+let arrived = false;
+
 function tick(now) {
+  // the about-me fades in once the shapes have begun to arrive
+  if (!arrived && now >= revealAt + 500) { arrived = true; voidEl.classList.add('is-arrived'); }
+
   const dt = Math.min(0.1, (now - lastNow) / 1000);
   lastNow = now;
   clock += dt;

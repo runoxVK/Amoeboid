@@ -25,6 +25,8 @@ const SITE = {
   tagline: 'Electrical engineering and physics at Northeastern. Circuits, games, ' +
            'soundtracks, photographs — and a world called Baroque.',
   heroQuote: 'I love to simply create.',
+  // The small "about me" in the corner of the home page.
+  whoami: 'Electrical engineering + physics, Northeastern.',
   // Where the site is served from: '/' on the custom domain (see CNAME). Without
   // one, GitHub project pages live under /<repo>/ — use '/Amoeboid/' then.
   // Only 404.html depends on this; every other page uses relative links.
@@ -65,13 +67,14 @@ const INFLUENCES = [
  *   shape  a file in ASCIIShapes/, without the .js
  *   label  the section name that appears when you hover it
  *   glow   the faint halo behind it
+ *   backdrop  a file in ASCIIShapes/ drawn very faintly behind every page of the section
  *   at     optional [x, y] position as fractions of the screen — otherwise the
  *          shapes are spread out automatically, in this order
  */
 const HOME_SHAPES = [
-  { shape: 'icosahedron',    label: 'Art',      href: 'art/',      glow: '#1f8f8a' },
-  { shape: 'gyroscope-ring', label: 'Projects', href: 'projects/', glow: '#b07a1c' },
-  { shape: 'torus-knot',     label: 'Other',    href: 'other/',    glow: '#a8237a' },
+  { shape: 'icosahedron',    label: 'Art',      href: 'art/',      glow: '#1f8f8a', backdrop: 'water-caustics' },
+  { shape: 'gyroscope-ring', label: 'Projects', href: 'projects/', glow: '#b07a1c', backdrop: 'liquid-chrome' },
+  { shape: 'torus-knot',     label: 'Other',    href: 'other/',    glow: '#a8237a', backdrop: 'metaballs' },
 ];
 
 /** Project categories, in page order. Each is a folder in content/projects/. */
@@ -721,7 +724,7 @@ for (const s of tree.filter(x => x.children)) {
   writePage(`${s.key}/index.html`, T.shell({
     title: s.title, description: s.about, at: s.key, section: s.key, site: siteFor(1),
     browser: true,
-    main: T.browser({ tree, section: s.key, links: siteFor(1).links }),
+    main: T.browser({ section: s, links: siteFor(1).links }),
   }));
 }
 
@@ -890,6 +893,10 @@ function siteFor(depth) {
     links: SITE.spotify
       ? [{ label: 'Spotify', url: SITE.spotify }, ...SITE.links]
       : SITE.links,
+    // section key → its background module, from the site root
+    backdrops: Object.fromEntries(HOME_SHAPES
+      .filter(h => h.backdrop && exists(path.join(ROOT, 'ASCIIShapes', h.backdrop + '.js')))
+      .map(h => [h.href.replace(/\/$/, ''), `ASCIIShapes/${h.backdrop}.js`])),
   };
 }
 
