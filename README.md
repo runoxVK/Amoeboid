@@ -30,14 +30,14 @@ and the site works with JavaScript disabled.
 | `content/art/photography/<album>.md` | description for the matching `assets/images/photo/<album>/` folder |
 | `content/art/music/<track>.md` | title + notes for the matching file in `assets/music/` |
 | `content/art/worldbuild/` | `/art/worldbuild/<slug>/` — Baroque, one page per entry |
-| `content/about/intro.md` | the About page |
+| `content/about/intro.md` | About me (`/about/me/`) |
 | `content/about/influences.md` | notes under each image on the influences wall |
 | `content/other/notes/` | `/other/<slug>/` — with the PDF embedded if one matches |
 | `content/other/reviews/`, `content/other/writing/` | `/other/<slug>/` |
 
 ## Finding your way around
 
-`/art/`, `/projects/` and `/other/` are each a column browser for that one section:
+`/art/`, `/projects/`, `/other/` and `/about/` are each a column browser for that one section:
 its folders, then their entries, with a preview. You can't jump between sections from
 inside one — that is what the home page is for (`~` in the path bar). It works like a
 notes app: while you open folders the right-hand pane keeps the section's spinning shape;
@@ -46,6 +46,11 @@ page. Links between entries and previous / next open there too. It is built from
 tree in `build.js` (`const tree`) — a new entry appears in it automatically. Each entry
 also has its own page (for links from elsewhere), which reads full width under a file
 path, with **Close** back to the browser.
+
+Every entry sits on a "sheet" — a dark woven-canvas panel (`assets/textures/canvas.webp`,
+a seamless tile) — so text never sits straight on the moving background. About has no
+shape, so its browser opens on About me; its two entries are `/about/me/` and
+`/about/influences/`.
 
 Each section also has an ASCII background (`backdrop` in `HOME_SHAPES`), drawn very
 faintly behind all of its pages by `assets/js/backdrop.js`. Block characters in it are

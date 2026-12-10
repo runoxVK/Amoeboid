@@ -125,6 +125,22 @@ img { max-width: 100%; height: auto; display: block; }
   padding: 0 var(--pad) clamp(72px, 10vw, 120px);
 }
 
+/* ── The sheet: every entry sits on canvas ──────────── */
+
+/* A dark woven panel under an entry's content, so text never sits straight on the
+   moving background. The weave is assets/textures/canvas.webp, a seamless tile. */
+.sheet {
+  position: relative;
+  margin-top: clamp(20px, 3vw, 36px);
+  padding: 0 clamp(20px, 4vw, 56px) clamp(32px, 5vw, 64px);
+  background: #1b1b1f url("../textures/canvas.webp") repeat;
+  border: 1px solid rgba(233, 230, 220, .07);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(233, 230, 220, .035),
+    0 28px 70px -24px rgba(0, 0, 0, .85);
+}
+
 /* ── Page head ──────────────────────────────────────── */
 
 .head {
@@ -702,7 +718,8 @@ audio { display: block; width: 100%; height: 40px; }
   display: flex; flex-direction: column;
   padding: clamp(28px, 3.5vw, 52px);
 }
-.pv-layer.is-doc { display: block; padding-top: 0; }
+.pv-layer.is-doc { display: block; padding-top: clamp(20px, 2.5vw, 32px); }
+.pv-doc .sheet { margin-top: 0; }
 .pv-layer.is-leaving { position: absolute; left: 0; right: 0; pointer-events: none; }
 /* A section on its own shows its shape, as on the home page. */
 .preview--section { flex: 1; display: grid; place-content: center; justify-items: center; text-align: center; }
@@ -763,7 +780,7 @@ html:not(.js) .is-browser, .finder-fallback .is-browser { height: auto; overflow
   .col.is-shown { display: block; }
   .preview { display: none; }
   .preview.is-shown { display: block; overflow: visible; }
-  .pv-layer { padding: 0 20px 40px; }
+  .pv-layer { padding: 0 14px 40px; }
   .pv-back {
     display: flex; align-items: center; gap: 4px;
     padding-top: 10px;

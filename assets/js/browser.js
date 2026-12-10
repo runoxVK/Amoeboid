@@ -359,5 +359,8 @@ narrow.addEventListener('change', () => render(false));
 // ── Start ─────────────────────────────────────────────
 
 path = fromLocation();
+// A section with no shape of its own (About) opens on its first entry, not an empty pane.
+const first = section.children[0];
+if (!path.length && !section.emblem && first && !first.children) path = [first.key];
 finder.classList.add('is-live');
 render(false);

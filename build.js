@@ -689,7 +689,13 @@ const tree = [
         })),
     ] },
 
-  { key: 'about', title: 'About', href: 'about/', kind: 'Vivaan Kaushal', description: SITE.tagline },
+  { key: 'about', title: 'About', about: SITE.tagline,
+    children: [
+      { key: 'me', title: 'About me', href: 'about/me/', kind: 'About', description: SITE.whoami },
+      ...(influences.length ? [{ key: 'influences', title: 'Influences', href: 'about/influences/',
+        kind: 'About', meta: plural(influences.length, 'piece'),
+        description: 'Work that shaped how I make things.' }] : []),
+    ] },
 ];
 
 /**
@@ -827,9 +833,9 @@ loreSequence.forEach((l, i) => {
   }));
 });
 
-// ── About ─────────────────────────────────────────────
+// ── About: about me, and the influences ───────────────
 {
-  const r = intro ? body(intro.bodyMd, 1) : { html: '' };
+  const r = intro ? body(intro.bodyMd, 2) : { html: '' };
   const facts = [
     { k: 'Studying',   v: 'Electrical Engineering + Physics, Northeastern University' },
     { k: 'Builds',     v: 'Circuits · Games · Instrumentals · Photography' },
@@ -839,21 +845,30 @@ loreSequence.forEach((l, i) => {
                           'James Primate · From Grotto · 21 Hertz' },
     { k: 'Contact',    html: '<a href="mailto:kaushal.v@northeastern.edu">kaushal.v@northeastern.edu</a>' },
   ];
-  const main = T.about({
-    introHtml: r.html,
-    facts,
-    links: siteFor(1).links,
-    influences: influences.map(i => ({
-      ...i,
-      src: T.rel(1) + i.src,
-      w: (dimensions[i.src] || {}).w,
-      h: (dimensions[i.src] || {}).h,
-    })),
-  });
-  writePage('about/index.html', T.shell({
-    title: 'About', description: SITE.tagline, at: 'about', section: 'about', place: placeOf('about/'),
-    site: siteFor(1), main: T.reroot(main, 1),
-    ogImage: influences.length ? influences[0].src : null,
+  const hasWall = influences.length > 0;
+
+  writePage('about/me/index.html', T.shell({
+    title: 'About me', description: SITE.tagline, at: 'about/me', section: 'about',
+    place: placeOf('about/me/'), site: siteFor(2),
+    main: T.reroot(T.aboutMe({
+      introHtml: r.html, facts, links: siteFor(2).links,
+      next: hasWall ? { title: 'Influences', href: '../influences/' } : null,
+    }), 2),
+  }));
+
+  if (hasWall) writePage('about/influences/index.html', T.shell({
+    title: 'Influences', description: 'Work that shaped how Vivaan Kaushal makes things.',
+    at: 'about/influences', section: 'about', place: placeOf('about/influences/'), site: siteFor(2),
+    ogImage: influences[0].src,
+    main: T.influences({
+      influences: influences.map(i => ({
+        ...i,
+        src: T.rel(2) + i.src,
+        w: (dimensions[i.src] || {}).w,
+        h: (dimensions[i.src] || {}).h,
+      })),
+      prev: { title: 'About me', href: '../me/' },
+    }),
   }));
 }
 
@@ -886,7 +901,7 @@ for (const list of [notes, reviews, writing]) {
 // ── 404 ───────────────────────────────────────────────
 {
   writePage('404.html', T.shell({
-    title: 'Lost', description: 'Page not found.', site: siteFor(0), base: SITE.basePath,
+    title: 'Lost', description: 'Page not found.', site: siteFor(0), base: SITE.basePath, sheet: false,
     main: T.lost(SITE.basePath),
   }));
 }
