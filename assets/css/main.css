@@ -691,9 +691,19 @@ audio { display: block; width: 100%; height: 40px; }
 .col__divider:first-child { margin-top: 6px; }
 .col__empty { padding: 8px 20px; font: 400 12px/1.5 var(--mono); color: var(--dim); }
 
-.preview { display: flex; flex-direction: column; overflow-y: auto; padding: clamp(28px, 3.5vw, 52px); }
+.preview { position: relative; display: flex; flex-direction: column; overflow-y: auto; }
 .preview:focus { outline: none; }
-.preview.is-doc { display: block; padding-top: 0; }
+.preview.is-moving { overflow: hidden; }       /* no scrollbar flicker mid-slide */
+
+/* What the pane shows — the shape, or an entry — in one layer. On a change the old
+   layer lifts out of the flow (is-leaving) and drops away while the new one arrives. */
+.pv-layer {
+  flex: 1 0 auto;
+  display: flex; flex-direction: column;
+  padding: clamp(28px, 3.5vw, 52px);
+}
+.pv-layer.is-doc { display: block; padding-top: 0; }
+.pv-layer.is-leaving { position: absolute; left: 0; right: 0; pointer-events: none; }
 /* A section on its own shows its shape, as on the home page. */
 .preview--section { flex: 1; display: grid; place-content: center; justify-items: center; text-align: center; }
 .pv__emblem { width: clamp(180px, 22vw, 300px); aspect-ratio: 1; }
@@ -752,7 +762,8 @@ html:not(.js) .is-browser, .finder-fallback .is-browser { height: auto; overflow
   .col { display: none; padding: 4px 0 32px; border: 0; overflow: visible; }
   .col.is-shown { display: block; }
   .preview { display: none; }
-  .preview.is-shown { display: block; padding: 0 20px 40px; overflow: visible; }
+  .preview.is-shown { display: block; overflow: visible; }
+  .pv-layer { padding: 0 20px 40px; }
   .pv-back {
     display: flex; align-items: center; gap: 4px;
     padding-top: 10px;

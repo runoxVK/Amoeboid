@@ -114,24 +114,64 @@ let emblem = null;                // the section's spinning shape, kept between 
 let loading = null;               // the entry being fetched; a newer click replaces it
 const pages = new Map();          // page URL → promise of its content
 
+const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let layer = null;                 // what the pane shows now: one element, swapped whole
+
+/**
+ * Put new content in the pane. The old content drops down and fades while the new
+ * slides down from above into place — shape to entry, entry to entry, and back.
+ */
+function swapPane(html, { doc, animate = true }) {
+  const next = document.createElement('div');
+  next.className = 'pv-layer' + (doc ? ' is-doc' : '');
+  next.innerHTML = html;
+  const prev = layer;
+  layer = next;
+
+  if (!prev || !motion || !animate) {
+    if (prev) prev.remove();
+    pane.appendChild(next);
+    pane.scrollTop = 0;
+    return next;
+  }
+
+  // Lift the old layer out of the flow, pinned where it sits on screen, so the new
+  // one starts at the top while the old one leaves.
+  prev.style.top = -pane.scrollTop + 'px';
+  prev.classList.add('is-leaving');
+  pane.appendChild(next);
+  pane.scrollTop = 0;
+  pane.classList.add('is-moving');
+
+  const out = prev.animate(
+    [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(64px)', opacity: 0 }],
+    { duration: 300, easing: 'cubic-bezier(.5, 0, .75, .25)', fill: 'forwards' });
+  const into = next.animate(
+    [{ transform: 'translateY(-64px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }],
+    { duration: 440, delay: 110, easing: 'cubic-bezier(.2, .75, .25, 1)', fill: 'backwards' });
+  out.finished.then(() => prev.remove(), () => prev.remove());
+  into.finished.then(() => { if (layer === next) pane.classList.remove('is-moving'); }, () => {});
+  return next;
+}
+
 function showShape() {
   if (paneShows === 'shape') return;
   paneShows = 'shape';
   loading = null;
-  pane.classList.remove('is-doc');
-  pane.innerHTML = `<div class="preview--section">
+  const el = swapPane(`<div class="preview--section">
     <div class="pv__emblem"></div>
     <p class="pv__section">${esc(section.title)}</p>
-  </div>`;
+  </div>`, { doc: false });
   if (section.emblem) {
+    const slot = el.querySelector('.pv__emblem');
     if (!emblem) {
       emblem = document.createElement('canvas');
       emblem.className = 'emblem';
       emblem.dataset.src = ROOT + section.emblem;
       emblem.setAttribute('aria-hidden', 'true');
-      pane.querySelector('.pv__emblem').appendChild(emblem);
+      slot.appendChild(emblem);
       mountEmblem(emblem);
-    } else pane.querySelector('.pv__emblem').appendChild(emblem);
+    } else slot.appendChild(emblem);
   }
 }
 
@@ -159,10 +199,14 @@ function getPage(url) {
 async function showDoc(node, parent) {
   if (paneShows === node) return;
   paneShows = node;
-  pane.classList.add('is-doc');
   const url = new URL(ROOT + node.href, location.href).href;
   const me = (loading = node);
-  const slow = setTimeout(() => { if (loading === me) pane.innerHTML = '<p class="pv__loading">Loading…</p>'; }, 160);
+  let waiting = false;
+  const slow = setTimeout(() => {
+    if (loading !== me) return;
+    waiting = true;
+    swapPane('<p class="pv__loading">Loading…</p>', { doc: true });
+  }, 160);
   let html = null;
   try { html = await getPage(url); } catch (_) { /* shown below */ }
   clearTimeout(slow);
@@ -170,12 +214,12 @@ async function showDoc(node, parent) {
 
   // on a phone the entry is a screen of its own, with a way back to its folder
   const back = `<div class="pv-back"><a class="col__back" href="${esc(urlFor(path.slice(0, -1)))}" data-to="${path.length - 1}" aria-label="Back">‹</a><span>${esc(parent ? parent.title : section.title)}</span></div>`;
-  pane.innerHTML = back + (html
+  const el = swapPane(back + (html
     ? `<div class="pv-doc">${html}</div>`
-    : `<p class="pv__loading">This didn't load. <a href="${esc(url)}">Open it on its own page</a>.</p>`);
-  pane.scrollTop = 0;
+    : `<p class="pv__loading">This didn't load. <a href="${esc(url)}">Open it on its own page</a>.</p>`),
+    { doc: true, animate: !waiting });       // after "Loading…" just swap; one slide is enough
   if (narrow.matches) window.scrollTo(0, 0);
-  if (html && window.siteEnhance) window.siteEnhance(pane);
+  if (html && window.siteEnhance) window.siteEnhance(el);
   document.title = `${node.title} — Vivaan Kaushal`;
 }
 
@@ -239,6 +283,14 @@ colsEl.addEventListener('click', (e) => {
   e.preventDefault();
   const depth = +a.dataset.depth;
   select([...path.slice(0, depth), a.dataset.key]);
+});
+
+// Start loading an entry as the pointer reaches it, so it is ready by the click.
+colsEl.addEventListener('pointerover', (e) => {
+  const a = e.target.closest('a.fi:not(.is-folder)');
+  if (!a || pane.contains(a)) return;
+  const node = walk([...path.slice(0, +a.dataset.depth), a.dataset.key]).pop();
+  if (node && node.href && !node.children) getPage(new URL(ROOT + node.href, location.href).href).catch(() => {});
 });
 
 // Inside an open entry: its own headings scroll the pane; links to other entries
