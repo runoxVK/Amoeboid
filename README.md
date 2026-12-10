@@ -8,7 +8,9 @@ npm install      # once — installs sharp for image resizing
 node build.js    # regenerate every page
 ```
 
-Then open `index.html`, or serve the folder:
+Then serve the folder and open http://localhost:3000. The home page loads its shapes as
+JavaScript modules, which browsers refuse to run from a file opened straight off disk —
+opened that way it falls back to plain links.
 
 ```bash
 npx --yes serve .
@@ -34,9 +36,19 @@ and the site works with JavaScript disabled.
 
 ## Adding things
 
+**A home-page shape.** Drop the shape's `.js` file in `ASCIIShapes/` and add a line to
+`HOME_SHAPES` near the top of `build.js` naming the file, the section it opens and the
+label that appears on hover. Shapes import `../lib/kit.js` (the grid they draw into);
+they are animated, floated and given their labels by `assets/home/home.js`. Rebuild.
+
 **A project.** Drop a `.md` file in `content/projects/gamedev/` or
 `content/projects/electronics/`. Optionally add `assets/thumbnails/<same-name>.<ext>`
 for the card image. Rebuild.
+
+Projects are listed in filename order, so the `(1)` `(2)` `(3)` prefix sets their
+position — editing a file never moves it. Give a new project the next number, or
+renumber to move it up. The first game project is also the image on the home page's
+Projects panel.
 
 **A photo album.** Create `assets/images/photo/<album-name>/` and put the photos in it.
 Add `content/art/photography/<album-name>.md` with a `description:` line. Add the album
@@ -102,10 +114,10 @@ only changed sources are reprocessed. Delete `assets/derived/` to force a full r
 ## Config
 
 Everything site-wide lives in the `SITE` object at the top of `build.js`: tagline, social
-links, the Spotify artist URL, and `basePath` (currently `/PersonalSiteVK/`, used only by
-`404.html` — change it to `/` if you move to a custom domain).
+links, the Spotify artist URL, and `basePath` (`/` for the custom domain in `CNAME`; used
+only by `404.html` — set it to `/Amoeboid/` if the site is ever served without the domain).
 
-`SITE.spotify` drives the "Open in Spotify" button in the Music page header and the
+`SITE.spotify` drives the Spotify button in the Music page header and the
 Spotify link in the sidebar and footer.
 
 `SITE.releases` is your discography. Spotify has no embed that lists an artist's albums —
@@ -127,7 +139,12 @@ embed.
 ```
 build.js            pipeline: content → pages
 lib/markdown.js     Obsidian markdown → HTML
-lib/templates.js    page shells and section layouts
-assets/css/site.css the design system
-assets/js/site.js   mobile nav, photo lightbox, TOC highlighting (enhancement only)
+lib/templates.js    page shells and section layouts (and the home page)
+lib/kit.js          the grid every ASCII shape draws into (browser-only)
+ASCIIShapes/        the floating shapes on the home page, one per section
+assets/home/        the home page: CRT power-on, starfield, shapes, hover labels
+assets/css/main.css every page but home: the void, IBM Plex, one accent per section
+assets/js/main.js   photo viewer, contents highlighting (enhancement only)
+assets/js/ascii.js  loads and draws the ASCII shapes (home page and section emblems)
+assets/js/emblem.js a section's shape spinning beside its title
 ```

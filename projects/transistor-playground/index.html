@@ -6,7 +6,8 @@
 <title>Transistor Playground — Vivaan Kaushal</title>
 <meta name="description" content="A Godot 3D simulation of transistors. You can make working logic gates with transistors such as XOR gates or AND gates and its expandable.">
 <meta name="author" content="Vivaan Kaushal">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#030408">
 <meta property="og:title" content="Transistor Playground — Vivaan Kaushal">
 <meta property="og:description" content="A Godot 3D simulation of transistors. You can make working logic gates with transistors such as XOR gates or AND gates and its expandable.">
 <meta property="og:type" content="website">
@@ -15,71 +16,37 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..600&display=swap">
-<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&display=swap">
+<link rel="stylesheet" href="../../assets/css/main.css">
 </head>
-<body class="page-projects">
+<body class="s-projects">
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="topbar">
-  <a class="topbar__id" href="../../">Vivaan Kaushal</a>
-  <button class="topbar__toggle" type="button" aria-expanded="false" aria-controls="spine">
-    <span aria-hidden="true">☰</span><span class="sr">Menu</span>
-  </button>
+<header class="bar">
+  <a class="bar__home" href="../../"><span class="bar__name">Vivaan Kaushal</span><span class="bar__short" aria-hidden="true">VK</span></a>
+  <nav class="bar__nav" aria-label="Sections"><a href="../../art/">Art</a><a class="is-here" href="../../projects/" aria-current="true">Projects</a><a href="../../other/">Other</a><a href="../../about/">About</a></nav>
 </header>
 
-<aside class="spine" id="spine">
-    <a class="spine__id" href="../../">
-      <span class="spine__name">Vivaan<br>Kaushal</span>
-      <span class="spine__role">EE + Physics · Northeastern</span>
-    </a>
-    <nav class="spine__nav" aria-label="Sections">
-    <a class="navlink is-active" href="../../projects/">
-      <span class="navlink__num" aria-hidden="true">01</span>
-      <span class="navlink__label">Projects</span>
-      <span class="navlink__mark" aria-hidden="true">▸</span>
-    </a>
-    <a class="navlink" href="../../art/">
-      <span class="navlink__num" aria-hidden="true">02</span>
-      <span class="navlink__label">Art</span>
-      <span class="navlink__mark" aria-hidden="true">▸</span>
-    </a>
-    <a class="navlink" href="../../about/">
-      <span class="navlink__num" aria-hidden="true">03</span>
-      <span class="navlink__label">About</span>
-      <span class="navlink__mark" aria-hidden="true">▸</span>
-    </a>
-    <a class="navlink" href="../../other/">
-      <span class="navlink__num" aria-hidden="true">04</span>
-      <span class="navlink__label">Other</span>
-      <span class="navlink__mark" aria-hidden="true">▸</span>
-    </a></nav>
-    <div class="spine__foot">
-      <div class="spine__social"><a href="https://open.spotify.com/artist/3JKtS3OZf6Wrio2MFBe2H6" target="_blank" rel="noopener noreferrer">Spotify</a><a href="https://github.com/runoxVK" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://runox.itch.io" target="_blank" rel="noopener noreferrer">itch.io</a><a href="https://instagram.com/vk.artsz" target="_blank" rel="noopener noreferrer">Instagram</a><a href="mailto:kaushal.v@northeastern.edu" target="_blank" rel="noopener noreferrer">Email</a></div>
-    </div>
-  </aside>
-
 <main id="main" class="main">
-
-<article class="article">
-  <header class="ahead panel--ink halftone">
-    <a class="ahead__back" href="../"><span aria-hidden="true">◂</span> Projects</a>
-    <p class="kicker kicker--gold">Game development</p>
-    <h1 class="ahead__title">Transistor Playground</h1>
-    <p class="ahead__desc">A Godot 3D simulation of transistors. You can make working logic gates with transistors such as XOR gates or AND gates and its expandable.</p>
-    <div class="linkrow"><a class="btn btn--github" href="https://github.com/runoxVK/TheTransistorPlayground" target="_blank" rel="noopener noreferrer">
-       <span class="btn__icon" aria-hidden="true">↗</span>GitHub</a><a class="btn btn--itch" href="https://runox.itch.io/transistorplayground" target="_blank" rel="noopener noreferrer">
-       <span class="btn__icon" aria-hidden="true">↗</span>itch.io</a></div>
-    <dl class="spec"><div class="spec__row"><dt>Version</dt><dd>0.1 (Prototype)</dd></div><div class="spec__row"><dt>Engine</dt><dd>Godot 4.2+</dd></div><div class="spec__row"><dt>Language</dt><dd>GDScript</dd></div><div class="spec__row"><dt>Renderer</dt><dd>Forward+</dd></div><div class="spec__row"><dt>Last Updated</dt><dd>2026-04-16</dd></div></dl>
-    <div class="ahead__menacing" aria-hidden="true">ゴゴゴ</div>
-  </header>
-  <figure class="ahero"><img src="../../assets/derived/thumb/transistor-playground-1400.webp" alt="" loading="eager" decoding="async"></figure>
-  <div class="article__grid">
-    <nav class="toc" aria-label="Contents">
-         <p class="toc__title">Contents</p>
-         <ol><li class="toc__l2"><a href="#table-of-contents">Table of Contents</a></li><li class="toc__l2"><a href="#1-game-overview">1. Game Overview</a></li><li class="toc__l2"><a href="#2-controls">2. Controls</a></li><li class="toc__l2"><a href="#3-components-reference">3. Components Reference</a></li><li class="toc__l2"><a href="#4-signal-system">4. Signal System</a></li><li class="toc__l2"><a href="#5-transistor-guide">5. Transistor Guide</a></li><li class="toc__l2"><a href="#6-logic-gate-blueprints">6. Logic Gate Blueprints</a></li><li class="toc__l2"><a href="#7-architecture-overview">7. Architecture Overview</a></li><li class="toc__l2"><a href="#8-file-structure">8. File Structure</a></li><li class="toc__l2"><a href="#9-simulation-engine">9. Simulation Engine</a></li><li class="toc__l2"><a href="#10-known-issues-limitations">10. Known Issues &amp; Limitations</a></li><li class="toc__l2"><a href="#11-roadmap">11. Roadmap</a></li><li class="toc__l2"><a href="#appendix-godot-project-setup">Appendix: Godot Project Setup</a></li></ol>
-       </nav>
-    <div class="prose"><p>XOR Gate Example:</p>
+<nav class="path" aria-label="Breadcrumb"><a href="../../" aria-label="Home">~</a><span class="path__sep" aria-hidden="true">/</span><a href="../">projects</a><span class="path__sep" aria-hidden="true">/</span><span aria-current="page">transistor-playground</span></nav>
+<article class="entry">
+<header class="head">
+  <div class="head__text">
+    <p class="head__kind">Game development</p>
+    <h1 class="head__title">Transistor Playground</h1>
+    <p class="head__lede">A Godot 3D simulation of transistors. You can make working logic gates with transistors such as XOR gates or AND gates and its expandable.</p>
+    
+    <div class="head__meta"><dl class="spec"><div><dt>Version</dt><dd>0.1 (Prototype)</dd></div><div><dt>Engine</dt><dd>Godot 4.2+</dd></div><div><dt>Language</dt><dd>GDScript</dd></div><div><dt>Renderer</dt><dd>Forward+</dd></div><div><dt>Last Updated</dt><dd>2026-04-16</dd></div></dl><div class="links"><a class="link" href="https://github.com/runoxVK/TheTransistorPlayground" target="_blank" rel="noopener noreferrer">GitHub<span aria-hidden="true">↗</span></a><a class="link" href="https://runox.itch.io/transistorplayground" target="_blank" rel="noopener noreferrer">itch.io<span aria-hidden="true">↗</span></a></div></div>
+  </div>
+  
+</header>
+<figure class="hero"><img src="../../assets/derived/thumb/transistor-playground-1400.webp" alt="" loading="eager" decoding="async"></figure>
+<div class="entry__body has-toc">
+  <nav class="toc" aria-label="Contents">
+    <p class="toc__title">Contents</p>
+    <ol><li><a href="#table-of-contents">Table of Contents</a></li><li><a href="#1-game-overview">1. Game Overview</a></li><li><a href="#2-controls">2. Controls</a></li><li><a href="#3-components-reference">3. Components Reference</a></li><li><a href="#4-signal-system">4. Signal System</a></li><li><a href="#5-transistor-guide">5. Transistor Guide</a></li><li><a href="#6-logic-gate-blueprints">6. Logic Gate Blueprints</a></li><li><a href="#7-architecture-overview">7. Architecture Overview</a></li><li><a href="#8-file-structure">8. File Structure</a></li><li><a href="#9-simulation-engine">9. Simulation Engine</a></li><li><a href="#10-known-issues-limitations">10. Known Issues &amp; Limitations</a></li><li><a href="#11-roadmap">11. Roadmap</a></li><li><a href="#appendix-godot-project-setup">Appendix: Godot Project Setup</a></li></ol>
+  </nav>
+  <div class="prose"><p>XOR Gate Example:</p>
 <figure class="embed"><img src="../../assets/derived/inline/xor1.webp" alt="XOR1" loading="lazy" decoding="async" width="1200" height="674"></figure>
 
 
@@ -942,18 +909,19 @@ Stage 3: AND gate with:
 <hr>
 <p><em>Transistor Game — Internal Development Documentation</em> <em>Built with Godot 4 — GDScript</em></p>
 </div>
-  </div>
-  
+</div>
+<nav class="pager" aria-label="More entries">
+  <a class="pager__prev" href="../seed-breeder/"><span class="pager__dir">← Previous</span><span class="pager__title">Seed Breeder</span></a>
+  <a class="pager__next" href="../self-balancing-robot/"><span class="pager__dir">Next →</span><span class="pager__title">Self Balancing Robot</span></a>
+</nav>
 </article>
-<footer class="footer panel panel--ink">
-  <div class="footer__grid">
-    <p class="footer__sig">Vivaan Kaushal</p>
-    <p class="footer__links"><a href="https://open.spotify.com/artist/3JKtS3OZf6Wrio2MFBe2H6" target="_blank" rel="noopener noreferrer">Spotify</a><span aria-hidden="true"> · </span><a href="https://github.com/runoxVK" target="_blank" rel="noopener noreferrer">GitHub</a><span aria-hidden="true"> · </span><a href="https://runox.itch.io" target="_blank" rel="noopener noreferrer">itch.io</a><span aria-hidden="true"> · </span><a href="https://instagram.com/vk.artsz" target="_blank" rel="noopener noreferrer">Instagram</a><span aria-hidden="true"> · </span><a href="mailto:kaushal.v@northeastern.edu" target="_blank" rel="noopener noreferrer">Email</a></p>
-  </div>
-  <div class="footer__menacing" aria-hidden="true">ゴゴゴゴゴゴゴゴ</div>
-</footer>
 </main>
 
-<script src="../../assets/js/site.js" defer></script>
+<footer class="foot">
+  <nav class="foot__links" aria-label="Elsewhere"><a href="https://open.spotify.com/artist/3JKtS3OZf6Wrio2MFBe2H6" target="_blank" rel="noopener noreferrer">Spotify</a><a href="https://github.com/runoxVK" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://runox.itch.io" target="_blank" rel="noopener noreferrer">itch.io</a><a href="https://instagram.com/vk.artsz" target="_blank" rel="noopener noreferrer">Instagram</a><a href="mailto:kaushal.v@northeastern.edu" target="_blank" rel="noopener noreferrer">Email</a></nav>
+</footer>
+
+<script src="../../assets/js/main.js" defer></script>
+
 </body>
 </html>
