@@ -640,11 +640,16 @@ const tree = [
       { key: 'baroque', title: 'Baroque', href: 'art/worldbuild/',
         description: loreOverview ? loreOverview.description : 'A world I have been writing for years.',
         meta: `${loreEntries.length} ${loreEntries.length === 1 ? 'entry' : 'entries'}`,
-        children: loreGroups.flatMap(g => g.entries.map((l, i) => ({
-          key: l.slug, title: l.title, href: `art/worldbuild/${l.slug}/`,
-          kind: 'Baroque · ' + g.title, description: l.description,
-          divider: i === 0 ? g.title : undefined,
-        }))) },
+        children: [
+          // the introduction to the world comes first, ahead of the categories
+          ...(loreOverview ? [{ key: 'overview', title: 'Overview', href: 'art/worldbuild/',
+            kind: 'Baroque', description: loreOverview.description }] : []),
+          ...loreGroups.flatMap(g => g.entries.map((l, i) => ({
+            key: l.slug, title: l.title, href: `art/worldbuild/${l.slug}/`,
+            kind: 'Baroque · ' + g.title, description: l.description,
+            divider: i === 0 ? g.title : undefined,
+          }))),
+        ] },
     ] },
 
   { key: 'projects', title: 'Projects', emblem: emblemFor('projects'),

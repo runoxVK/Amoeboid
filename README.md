@@ -39,11 +39,13 @@ and the site works with JavaScript disabled.
 
 `/art/`, `/projects/` and `/other/` are each a column browser for that one section:
 its folders, then their entries, with a preview. You can't jump between sections from
-inside one — that is what the home page is for (`~` in the path bar). Click a folder to
-see inside it, click an entry to open it; hovering previews. It is built from a single
-tree in `build.js` (`const tree`) — a new entry appears in it automatically. Every page
-you open reads full width under a file path (`~ / projects / hardware / …`), and
-**Close** goes back to the browser with that entry selected.
+inside one — that is what the home page is for (`~` in the path bar). It works like a
+notes app: while you open folders the right-hand pane keeps the section's spinning shape;
+click an entry and the entry itself opens in that pane, next to the columns — no new
+page. Links between entries and previous / next open there too. It is built from a single
+tree in `build.js` (`const tree`) — a new entry appears in it automatically. Each entry
+also has its own page (for links from elsewhere), which reads full width under a file
+path, with **Close** back to the browser.
 
 Each section also has an ASCII background (`backdrop` in `HOME_SHAPES`), drawn very
 faintly behind all of its pages by `assets/js/backdrop.js`. Block characters in it are

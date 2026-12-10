@@ -1,14 +1,16 @@
 /* ═══════════════════════════════════════════════════════
    browser.js — the column browser on /art/, /projects/ and /other/.
 
-   One section only: its folders, then their entries, each in a column, with
-   a preview on the right. The other sections are reached from the home page.
-   The selection lives in the URL hash (/projects/#hardware/the-robot), so
-   reloading, sharing and the back button all keep your place.
+   One section, laid out like a notes app: its folders, then their entries,
+   each in a column, and on the right a pane. While you are opening folders
+   the pane shows the section's spinning shape; click an entry and the entry
+   itself opens in the pane — no new page. Links between entries, and
+   previous / next, open in the pane too.
 
-   Click a folder to see inside it; click an entry to open it. Hovering an
-   entry previews it. Arrow keys move through the columns and Enter opens.
-   On a phone it is one column at a time.
+   The selection lives in the URL hash (/projects/#hardware/the-robot), so
+   reloading, sharing and the back button keep your place. Arrow keys move
+   through the columns. On a phone it is one column at a time, and an entry
+   is the last screen.
    ═══════════════════════════════════════════════════════ */
 
 import { mountEmblem } from './emblem.js';
@@ -17,18 +19,30 @@ const finder = document.querySelector('.finder');
 const section = JSON.parse(document.getElementById('finder-data').textContent);
 const ROOT = finder.dataset.root;
 const HOME = ROOT;                            // the home page — the only way to another section
+const SITE = new URL(ROOT, location.href);    // the site root, for reading links
 const colsEl = finder.querySelector('.finder__cols');
 const countEl = finder.querySelector('.finder__count');
 const pathEl = document.querySelector('.pathbar__path');
 const narrow = matchMedia('(max-width: 760px)');
 const SEP = '<span class="pathbar__sep" aria-hidden="true">/</span>';
+const baseTitle = document.title;
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const plainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 let path = [];                    // keys below the section: ['hardware', 'the-robot']
-let emblem = null;                // the section's spinning shape, kept between renders
+
+/** Every entry's page, from the site root → its path of keys, for links between entries. */
+const entryAt = new Map();
+(function index(list, keys) {
+  for (const n of list) {
+    const k = [...keys, n.key];
+    if (n.children) index(n.children, k);
+    else if (n.href) entryAt.set(n.href, k);
+  }
+})(section.children, []);
 
 // ── The tree ──────────────────────────────────────────
 
@@ -52,23 +66,20 @@ function model() {
   const lists = [section.children];
   for (const n of nodes) { if (n.children) lists.push(n.children); else break; }
   const last = nodes[nodes.length - 1];
+  const doc = last && !last.children ? last : null;
   return {
-    nodes, lists, last,
+    nodes, lists, last, doc,
     // where the arrow keys work: the column of the deepest selection
     keys: Math.max(0, nodes.length - 1),
-    // what a phone shows: a selected folder's contents, else the selection's own column
-    shown: !last ? 0 : last.children ? lists.length - 1 : nodes.length - 1,
+    // what a phone shows: an open entry, else the innermost column
+    shown: doc ? 'doc' : lists.length - 1,
   };
 }
 
 const urlFor = (keys) => ROOT + section.key + '/' + (keys.length ? '#' + keys.join('/') : '');
 const fromLocation = () => decodeURIComponent(location.hash.slice(1)).split('/').filter(Boolean);
-const nodeFor = (depth, key) => {
-  const list = depth === 0 ? section.children : (walk(path)[depth - 1] || {}).children || [];
-  return list.find((n) => n.key === key);
-};
 
-// ── Drawing ───────────────────────────────────────────
+// ── Columns ───────────────────────────────────────────
 
 function column(list, depth, m) {
   const sel = m.nodes[depth];
@@ -76,6 +87,7 @@ function column(list, depth, m) {
   const up = depth === 0 ? HOME : urlFor(path.slice(0, depth - 1));
   const head = `<li class="col__head"><a class="col__back" href="${esc(up)}"${depth > 0 ? ` data-to="${depth - 1}"` : ''} aria-label="${depth === 0 ? 'Home' : 'Back'}">‹</a><span>${esc(depth === 0 ? section.title : m.nodes[depth - 1].title)}</span></li>`;
   const items = list.length ? list.map((n) => {
+    // real links, so a new tab still works: folders to their place here, entries to their page
     const href = n.children ? urlFor([...path.slice(0, depth), n.key]) : ROOT + n.href;
     const cls = ['fi',
       n.children && 'is-folder',
@@ -84,7 +96,7 @@ function column(list, depth, m) {
     return (n.divider ? `<li class="col__divider" aria-hidden="true">${esc(n.divider)}</li>` : '') +
       `<li><a class="${cls}" href="${esc(href)}" data-depth="${depth}" data-key="${esc(n.key)}"${sel === n ? ' aria-current="true"' : ''}>` +
       `<span class="fi__name">${esc(n.title)}` +
-      // phones have no preview pane, so each row carries one line of its own
+      // phones show no pane until an entry opens, so each row carries one line of its own
       ((n.meta || n.description) ? `<span class="fi__sub">${esc(n.meta || n.description)}</span>` : '') + `</span>` +
       (n.children ? `<span class="fi__meta">${n.children.length}<span aria-hidden="true"> ›</span></span>` : '') +
       `</a></li>`;
@@ -92,55 +104,82 @@ function column(list, depth, m) {
   return `<ul class="col${depth === m.shown ? ' is-shown' : ''}" data-depth="${depth}">${head}${items}</ul>`;
 }
 
-/** The preview pane: the section's shape when nothing is chosen, else `node`. */
-function previewHtml(node, parent) {
-  if (!node) {
-    return `<div class="preview--section">
-      <div class="pv__emblem"></div>
-      <p class="pv__section">${esc(section.title)}</p>
-      <p class="pv__meta">${plural(section.children.length, 'folder')}</p>
-    </div>`;
-  }
-  const kids = node.children;
-  const kind = node.kind || (parent ? parent.title : section.title);
-  const image = node.image || (kids && (kids.find((k) => k.image) || {}).image);
-  const meta = node.meta || (kids ? plural(kids.length, 'item') : '');
-  return `<article class="pv">
-    ${image ? `<div class="pv__media"><img src="${esc(ROOT + image)}" alt="" decoding="async"></div>` : ''}
-    ${kind ? `<p class="pv__kind">${esc(kind)}</p>` : ''}
-    <h2 class="pv__title">${esc(node.title)}</h2>
-    ${meta ? `<p class="pv__meta">${esc(meta)}</p>` : ''}
-    ${node.description ? `<p class="pv__desc">${esc(node.description)}</p>` : ''}
-    ${kids && !kids.length ? '<p class="pv__meta">Nothing here yet.</p>' : ''}
-    ${node.href ? `<a class="link pv__open" href="${esc(ROOT + node.href)}">Open <span aria-hidden="true">→</span></a>` : ''}
-  </article>`;
-}
+// ── The pane ──────────────────────────────────────────
 
-let previewEl = null;
-let previewing = null;            // the node the pane shows right now
+const pane = document.createElement('div');
+pane.className = 'preview';
+pane.tabIndex = -1;               // so it can take focus and scroll from the keyboard
+let paneShows;                    // 'shape', or the entry node on show
+let emblem = null;                // the section's spinning shape, kept between renders
+let loading = null;               // the entry being fetched; a newer click replaces it
+const pages = new Map();          // page URL → promise of its content
 
-function showPreview(node, parent) {
-  if (!previewEl || node === previewing && previewEl.childElementCount) return;
-  previewing = node;
-  previewEl.innerHTML = previewHtml(node, parent);
-  const slot = previewEl.querySelector('.pv__emblem');
-  if (slot && section.emblem) {
+function showShape() {
+  if (paneShows === 'shape') return;
+  paneShows = 'shape';
+  loading = null;
+  pane.classList.remove('is-doc');
+  pane.innerHTML = `<div class="preview--section">
+    <div class="pv__emblem"></div>
+    <p class="pv__section">${esc(section.title)}</p>
+  </div>`;
+  if (section.emblem) {
     if (!emblem) {
       emblem = document.createElement('canvas');
       emblem.className = 'emblem';
       emblem.dataset.src = ROOT + section.emblem;
       emblem.setAttribute('aria-hidden', 'true');
-      slot.appendChild(emblem);
+      pane.querySelector('.pv__emblem').appendChild(emblem);
       mountEmblem(emblem);
-    } else slot.appendChild(emblem);
+    } else pane.querySelector('.pv__emblem').appendChild(emblem);
   }
 }
 
-/** Back to previewing the selection, after hovering something else. */
-function showSelection() {
-  const m = model();
-  showPreview(m.last || null, m.nodes[m.nodes.length - 2]);
+/** An entry's page, cut down to its content, with every link made absolute. */
+function getPage(url) {
+  if (!pages.has(url)) {
+    pages.set(url, fetch(url)
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then((text) => {
+        const main = new DOMParser().parseFromString(text, 'text/html').querySelector('main');
+        if (!main) throw new Error('no content');
+        for (const el of main.querySelectorAll('[src], [href], [data-full]')) {
+          for (const attr of ['src', 'href', 'data-full']) {
+            const v = el.getAttribute(attr);
+            if (v != null && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(v)) el.setAttribute(attr, new URL(v, url).href);
+          }
+        }
+        return main.innerHTML;
+      }));
+    pages.get(url).catch(() => pages.delete(url));      // let a failed load be retried
+  }
+  return pages.get(url);
 }
+
+async function showDoc(node, parent) {
+  if (paneShows === node) return;
+  paneShows = node;
+  pane.classList.add('is-doc');
+  const url = new URL(ROOT + node.href, location.href).href;
+  const me = (loading = node);
+  const slow = setTimeout(() => { if (loading === me) pane.innerHTML = '<p class="pv__loading">Loading…</p>'; }, 160);
+  let html = null;
+  try { html = await getPage(url); } catch (_) { /* shown below */ }
+  clearTimeout(slow);
+  if (loading !== me) return;                 // something newer was clicked meanwhile
+
+  // on a phone the entry is a screen of its own, with a way back to its folder
+  const back = `<div class="pv-back"><a class="col__back" href="${esc(urlFor(path.slice(0, -1)))}" data-to="${path.length - 1}" aria-label="Back">‹</a><span>${esc(parent ? parent.title : section.title)}</span></div>`;
+  pane.innerHTML = back + (html
+    ? `<div class="pv-doc">${html}</div>`
+    : `<p class="pv__loading">This didn't load. <a href="${esc(url)}">Open it on its own page</a>.</p>`);
+  pane.scrollTop = 0;
+  if (narrow.matches) window.scrollTo(0, 0);
+  if (html && window.siteEnhance) window.siteEnhance(pane);
+  document.title = `${node.title} — Vivaan Kaushal`;
+}
+
+// ── Drawing ───────────────────────────────────────────
 
 function renderPath(m) {
   if (!pathEl) return;
@@ -156,22 +195,27 @@ function renderPath(m) {
 
 function render(focus) {
   const m = model();
+  const tmp = document.createElement('div');
+  tmp.innerHTML = m.lists.map((list, d) => column(list, d, m)).join('');
   colsEl.style.setProperty('--cols', m.lists.length);
-  colsEl.innerHTML = m.lists.map((list, d) => column(list, d, m)).join('') + '<div class="preview"></div>';
-  previewEl = colsEl.querySelector('.preview');
-  previewing = undefined;
-  showSelection();
+  colsEl.replaceChildren(...tmp.children, pane);   // the pane itself is kept, never redrawn
+  pane.classList.toggle('is-shown', m.shown === 'doc');
+
+  if (m.doc) showDoc(m.doc, m.nodes[m.nodes.length - 2]);
+  else { showShape(); document.title = baseTitle; }
+
   renderPath(m);
-  countEl.textContent = plural(m.lists[m.shown].length, 'item');
+  const list = m.doc ? m.lists[m.nodes.length - 1] : m.lists[m.lists.length - 1];
+  countEl.textContent = plural(list.length, 'item');
 
   if (narrow.matches) {
-    if (focus) window.scrollTo(0, 0);
+    if (focus && !m.doc) window.scrollTo(0, 0);
   } else {
     for (const a of colsEl.querySelectorAll('.is-sel, .is-focus')) a.scrollIntoView({ block: 'nearest' });
   }
   if (focus) {
     const target = colsEl.querySelector('.is-focus') || colsEl.querySelector('.col.is-shown .fi');
-    if (target) target.focus({ preventScroll: true });
+    if (target && !(narrow.matches && m.doc)) target.focus({ preventScroll: true });
   }
 }
 
@@ -184,32 +228,42 @@ function select(keys, focus = true) {
   if (url !== location.href) history.replaceState(null, '', url);
 }
 
-const plainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
-
 colsEl.addEventListener('click', (e) => {
   if (!plainClick(e)) return;                 // new tab, new window: let the link do it
+  if (pane.contains(e.target)) return;        // the pane handles its own clicks
   const to = e.target.closest('[data-to]');
   if (to) { e.preventDefault(); select(path.slice(0, +to.dataset.to)); return; }
 
   const a = e.target.closest('a.fi');
   if (!a) return;
-  const node = nodeFor(+a.dataset.depth, a.dataset.key);
-  if (!node || !node.children) return;       // an entry: the link opens it
-  e.preventDefault();                        // a folder: show what is inside
-  select([...path.slice(0, +a.dataset.depth), node.key]);
+  e.preventDefault();
+  const depth = +a.dataset.depth;
+  select([...path.slice(0, depth), a.dataset.key]);
 });
 
-// Hovering an item previews it — a peek, nothing changes. Anywhere else in the
-// columns, or leaving them, the pane goes back to the selection.
-colsEl.addEventListener('pointerover', (e) => {
-  if (e.pointerType !== 'mouse' || narrow.matches) return;
-  const a = e.target.closest('a.fi');
-  if (a) {
-    const depth = +a.dataset.depth;
-    showPreview(nodeFor(depth, a.dataset.key), walk(path)[depth - 1]);
-  } else if (!e.target.closest('.preview')) showSelection();
+// Inside an open entry: its own headings scroll the pane; links to other entries
+// in this section open in the pane; anything else is an ordinary link.
+pane.addEventListener('click', (e) => {
+  if (!plainClick(e)) return;
+  const to = e.target.closest('[data-to]');
+  if (to) { e.preventDefault(); select(path.slice(0, +to.dataset.to)); return; }
+
+  const a = e.target.closest('a[href]');
+  if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin) return;
+
+  const here = paneShows && paneShows !== 'shape' ? new URL(ROOT + paneShows.href, location.href) : null;
+  if (here && url.pathname === here.pathname && url.hash) {
+    e.preventDefault();
+    const target = pane.querySelector('#' + CSS.escape(decodeURIComponent(url.hash.slice(1))));
+    if (target) target.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    return;
+  }
+  if (!url.pathname.startsWith(SITE.pathname)) return;
+  const keys = entryAt.get(url.pathname.slice(SITE.pathname.length).replace(/index\.html$/, ''));
+  if (keys) { e.preventDefault(); select(keys); }
 });
-colsEl.addEventListener('pointerleave', showSelection);
 
 if (pathEl) pathEl.addEventListener('click', (e) => {
   const to = e.target.closest('[data-to]');
@@ -221,6 +275,10 @@ if (pathEl) pathEl.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
   if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (pane.contains(e.target)) {              // reading: let the keys scroll the entry
+    if (e.key === 'Escape') { e.preventDefault(); const s = colsEl.querySelector('.is-focus'); if (s) s.focus(); }
+    return;
+  }
   const m = model();
   const list = m.lists[m.keys];
   const i = list.indexOf(m.nodes[m.keys]);
@@ -228,10 +286,13 @@ document.addEventListener('keydown', (e) => {
   switch (e.key) {
     case 'ArrowDown': next = list[Math.min(list.length - 1, i + 1)]; next = next && [...path.slice(0, m.keys), next.key]; break;
     case 'ArrowUp':   next = list[Math.max(0, i - 1)];               next = next && [...path.slice(0, m.keys), next.key]; break;
-    case 'ArrowRight': if (m.last && m.last.children && m.last.children.length) next = [...path, m.last.children[0].key]; break;
+    case 'ArrowRight':
+      if (m.last && m.last.children && m.last.children.length) next = [...path, m.last.children[0].key];
+      else if (m.doc) { e.preventDefault(); pane.focus(); return; }     // into the entry
+      break;
     case 'ArrowLeft':  if (path.length) next = path.slice(0, -1); break;
     case 'Enter':
-      if (m.last && !m.last.children && m.last.href) { e.preventDefault(); location.href = ROOT + m.last.href; return; }
+      if (m.doc) { e.preventDefault(); pane.focus(); return; }
       if (m.last && m.last.children && m.last.children.length) next = [...path, m.last.children[0].key];
       break;
     default: return;

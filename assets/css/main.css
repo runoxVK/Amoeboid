@@ -692,21 +692,8 @@ audio { display: block; width: 100%; height: 40px; }
 .col__empty { padding: 8px 20px; font: 400 12px/1.5 var(--mono); color: var(--dim); }
 
 .preview { display: flex; flex-direction: column; overflow-y: auto; padding: clamp(28px, 3.5vw, 52px); }
-.pv { max-width: 560px; }
-.pv__media { aspect-ratio: 3 / 2; overflow: hidden; margin-bottom: 28px; background: var(--wash); }
-.pv__media img { width: 100%; height: 100%; object-fit: cover; }
-.pv__kind {
-  margin: 0 0 12px;
-  font: 400 11px/1.4 var(--mono);
-  letter-spacing: .26em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.pv__title { margin: 0; font: 300 clamp(24px, 2.4vw, 34px)/1.15 var(--mono); overflow-wrap: break-word; }
-.pv__meta { margin: 12px 0 0; font: 400 12px/1.5 var(--mono); letter-spacing: .06em; color: var(--dim); }
-.pv__desc { max-width: 52ch; margin: 18px 0 0; font-size: 16px; line-height: 1.65; color: var(--ink-2); }
-.pv__open { margin-top: 30px; }
-
+.preview:focus { outline: none; }
+.preview.is-doc { display: block; padding-top: 0; }
 /* A section on its own shows its shape, as on the home page. */
 .preview--section { flex: 1; display: grid; place-content: center; justify-items: center; text-align: center; }
 .pv__emblem { width: clamp(180px, 22vw, 300px); aspect-ratio: 1; }
@@ -718,6 +705,17 @@ audio { display: block; width: 100%; height: 40px; }
   letter-spacing: .5em;
   text-transform: uppercase;
 }
+
+/* An entry open in the pane: the same page, sized for a column. */
+.pv-back { display: none; }
+.pv-doc .head { padding: clamp(28px, 3.5vw, 48px) 0 28px; margin-bottom: 32px; }
+.pv-doc .head__title { font-size: clamp(26px, 3vw, 40px); }
+.pv-doc .toc { display: none; }
+.pv-doc .entry__body.has-toc { display: block; }
+.pv-doc .hero { margin-bottom: 36px; }
+.pv-doc .pager { margin-top: 64px; }
+.pv__loading { margin: 48px 0 0; font: 400 12px/1.6 var(--mono); letter-spacing: .06em; color: var(--dim); }
+.pv__loading a { color: var(--ink); }
 
 .finder__status {
   flex: none;
@@ -754,6 +752,15 @@ html:not(.js) .is-browser, .finder-fallback .is-browser { height: auto; overflow
   .col { display: none; padding: 4px 0 32px; border: 0; overflow: visible; }
   .col.is-shown { display: block; }
   .preview { display: none; }
+  .preview.is-shown { display: block; padding: 0 20px 40px; overflow: visible; }
+  .pv-back {
+    display: flex; align-items: center; gap: 4px;
+    padding-top: 10px;
+    margin-left: -12px;
+    font: 300 18px/1.2 var(--mono);
+    color: var(--dim);
+  }
+  .pv-doc .head { padding-top: 16px; }
   .col__head {
     display: flex; align-items: center; gap: 4px;
     padding: 10px 12px 14px 8px;
