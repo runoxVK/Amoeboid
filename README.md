@@ -31,7 +31,7 @@ and the site works with JavaScript disabled.
 | `content/art/music/<track>.md` | title + notes for the matching file in `assets/music/` |
 | `content/art/worldbuild/` | `/art/worldbuild/<slug>/` — Baroque, one page per entry |
 | `content/about/intro.md` | About me (`/about/me/`) |
-| `content/about/influences.md` | notes under each image on the influences wall |
+| `content/art/influences.md` | notes under each image on the Influences wall (Art) |
 | `content/other/notes/` | `/other/<slug>/` — with the PDF embedded if one matches |
 | `content/other/reviews/`, `content/other/writing/` | `/other/<slug>/` |
 
@@ -49,8 +49,8 @@ path, with **Close** back to the browser.
 
 Every entry sits on a "sheet" — a dark woven-canvas panel (`assets/textures/canvas.webp`,
 a seamless tile) — so text never sits straight on the moving background. About has no
-shape, so its browser opens on About me; its two entries are `/about/me/` and
-`/about/influences/`.
+shape, so its browser opens on About me (`/about/me/`). The Influences wall is in Art
+(`/art/influences/`).
 
 Each section also has an ASCII background (`backdrop` in `HOME_SHAPES`), drawn very
 faintly behind all of its pages by `assets/js/backdrop.js`. Block characters in it are
@@ -65,7 +65,9 @@ they are animated, floated and given their labels by `assets/home/home.js`. Rebu
 
 **A project.** Drop a `.md` file in `content/projects/software/`, `hardware/` or
 `gamedev/`. The categories and their order are `PROJECT_GROUPS` in `build.js`.
-Optionally add `assets/thumbnails/<same-name>.<ext>` for the card image. Rebuild.
+For cover artwork at the top of the page, add `assets/thumbnails/<same-name>.<ext>` (or a
+`cover:` line). Without one the page starts straight with its text — photos and
+screenshots belong inside the write-up. Rebuild.
 
 Projects are listed in filename order, so the `(1)` `(2)` `(3)` prefix sets their
 position — editing a file never moves it. Give a new project the next number, or
@@ -81,7 +83,7 @@ to `PHOTO_ORDER` in `build.js` to control where it appears. Rebuild.
 it reads — otherwise the filename is used.
 
 **An influence.** Add the image to `assets/panel-images/`, add an entry to `INFLUENCES`
-in `build.js`, and add a note line in `content/about/influences.md`.
+in `build.js`, and add a note line in `content/art/influences.md`.
 
 ## Markdown supported
 
@@ -107,11 +109,12 @@ rendered page:
 | `title:` | Overrides the title derived from the filename |
 | `description:` | Card blurb and `<meta name="description">` |
 | `status:` | Badge on the card (e.g. `status: Dev paused`; anything matching *cancel* also greys the card out) |
-| `cover:` | Card/hero image — a filename in `assets/images/` or `assets/thumbnails/` |
+| `cover:` | Cover artwork at the top of a project page — a filename in `assets/images/` or `assets/thumbnails/` |
 | `tags:` | Comma-separated chips |
 
-If no `cover:` and no matching `assets/thumbnails/<name>` file exists, the **last image
-embedded in the document** is used as the card image.
+A project page shows a cover only when one is set (`cover:` or a matching
+`assets/thumbnails/<name>` file). For link previews, an entry without one falls back to
+the last image embedded in its document.
 
 ### Filenames
 

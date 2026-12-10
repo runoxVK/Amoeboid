@@ -270,6 +270,8 @@ Power on the robot and hold it perfectly upright. Send `y` in the serial monitor
 
 ## Build Logs
 
+![[self-balancing-robot.webp]]
+
 ---
 
 ### Log #1 — April 12, 2026

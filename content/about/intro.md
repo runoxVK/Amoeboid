@@ -2,15 +2,14 @@ description: Vivaan Kaushal — engineer, artist, worldbuilder
 
 # Hi, I'm Vivaan
 
-I am an electrical engineering and physics student at Northeastern University. In short, if I were to describe the essence of myself in one sentence, I'd say that I love to simply create. I have great passion for circuit design, game development, soundtrack production, photography, visual arts, and creative writing. This website holds all my work, from engineering projects, to worldbuilding creative writing projects.
+I am an electrical engineering and physics student at Northeastern University. If I had to describe myself in one sentence, I'd say that I love to simply create. I have a great passion for circuit design, game development, soundtrack production, photography, visual arts and creative writing, and this website holds all of it, from engineering projects to the world I've been writing for years.
 
-My inspirations and consumption (of music, art, media) are very important to me and I consider them identity defining. To the right, you will see a vertical display of all the artists/artwork that are very important to my identity, pieces that have inspired me and have stayed through my journey. You can use the mouse wheel to scroll even faster through them.
+The site has three sections, one for each shape floating on the home screen:
 
-To navigate my site, you must type commands (type "help" and enter to see all commands). I kept things relatively simple; there are three distinct sections
+- **Projects** — what I put out into the world. Software, hardware and games, each with its full documentation: schematics, build logs, code and GitHub links.
+- **Art** — where I process what inspires me, and a playground for my design philosophies. Photography (I've won two photography competitions so far), the music I release as Runox, and Baroque, my long-running worldbuilding project.
+- **Other** — everything else, like my high school physics notes.
 
-If you are curious to see my engineering/software *PROJECTS*, type "vomit" and enter. This word choice represents what I put out in the world. Here I have my documentation, schematics, github links and descriptions of what I do. 
+Each section works like a file browser: pick a folder, then an entry, and it opens right beside the list. To get to another section, head back to the home screen.
 
-If you'd like to checkout my *ART*, *MUSIC*, *PHOTOGRAPHY* or *KNOWLEDGE*, type "digestion" and enter. This word choice represents what I do to process the inspirations I consume and it acts as a creative playground where I can excersise my design philosophies and creativity. I have won two photography competitions as of this date.
-
-If you'd like to checkout my *INSPIRATIONS* and my thoughts regarding the games I play, music I listen to and films/shows I watch, type "consumption" and enter. I am extremely passionate about the things I consume and only worthy consumptions make it to this section, things that have really been identity defining to me.
-...
+The music, art, games and shows I love are just as much a part of me, and I consider them identity defining. The pieces that have inspired me and stayed with me through my journey are on the [Influences](../../art/influences/) wall, in the Art section.

@@ -59,6 +59,8 @@ The project was built as a learning exercise in C — covering [[#Pointers]], [[
 5. Sell crops in the [[#Shop System]], buy new seed types
 6. Breed adjacent crops to discover hybrid plants
 
+![[seed-breeder.webp]]
+
 ---
 
 ## Development Environment Setup

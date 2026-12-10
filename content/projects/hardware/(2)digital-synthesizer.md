@@ -246,6 +246,8 @@ _File: `LM386AmpSynth.py`_
 
 Identical control structure to Phase II, but the PWM signal is routed through an LM386 audio amplifier IC before reaching the speaker. Two targeted changes prevent audio artifacts introduced by the amplifier.
 
+![[digital-synthesizer.webp]]
+
 ### Hardware
 
 |Component|Pin / Location|

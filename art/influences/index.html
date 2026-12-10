@@ -20,18 +20,18 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&display=swap">
 <link rel="stylesheet" href="../../assets/css/main.css">
 </head>
-<body class="s-about">
+<body class="s-art">
 <a class="skip" href="#main">Skip to content</a>
-
+<canvas class="backdrop" data-src="../../ASCIIShapes/water-caustics.js" aria-hidden="true"></canvas>
 <header class="pathbar">
-  <nav class="pathbar__path" aria-label="You are here"><a href="../../" aria-label="Home">~</a><span class="pathbar__sep" aria-hidden="true">/</span><a href="../../about/">About</a><span class="pathbar__sep" aria-hidden="true">/</span><span aria-current="page">Influences</span></nav>
-  <a class="pathbar__close" href="../../about/#influences">Close <span aria-hidden="true">✕</span></a>
+  <nav class="pathbar__path" aria-label="You are here"><a href="../../" aria-label="Home">~</a><span class="pathbar__sep" aria-hidden="true">/</span><a href="../../art/">Art</a><span class="pathbar__sep" aria-hidden="true">/</span><span aria-current="page">Influences</span></nav>
+  <a class="pathbar__close" href="../../art/#influences">Close <span aria-hidden="true">✕</span></a>
 </header>
 <main id="main" class="main">
 <div class="sheet">
 <article class="entry">
 <header class="head">
-  <p class="head__kind">About</p>
+  <p class="head__kind">Art</p>
   <h1 class="head__title">Influences</h1>
   <p class="head__lede">Work that shaped how I make things.</p>
   
@@ -55,10 +55,42 @@
     </figcaption>
   </figure>
   <figure class="wall__item">
+    <img src="../../assets/derived/wall/ror2soundtrack.webp" alt="Risk of Rain 2" loading="lazy" decoding="async" width="640" height="640">
+    <figcaption>
+      <span class="wall__title">Risk of Rain 2</span>
+      <span class="wall__source">Chris Christodoulou — original soundtrack</span>
+      
+    </figcaption>
+  </figure>
+  <figure class="wall__item">
+    <img src="../../assets/derived/wall/ror2survivorsofthevoid.webp" alt="Survivors of the Void" loading="lazy" decoding="async" width="474" height="632">
+    <figcaption>
+      <span class="wall__title">Survivors of the Void</span>
+      <span class="wall__source">Risk of Rain 2 expansion</span>
+      
+    </figcaption>
+  </figure>
+  <figure class="wall__item">
     <img src="../../assets/derived/wall/kenshiconcept.webp" alt="Kenshi" loading="lazy" decoding="async" width="1000" height="629">
     <figcaption>
       <span class="wall__title">Kenshi</span>
       <span class="wall__source">Lo-Fi Games</span>
+      
+    </figcaption>
+  </figure>
+  <figure class="wall__item">
+    <img src="../../assets/derived/wall/noitatitle.webp" alt="Noita" loading="lazy" decoding="async" width="1000" height="562">
+    <figcaption>
+      <span class="wall__title">Noita</span>
+      <span class="wall__source">Nolla Games</span>
+      
+    </figcaption>
+  </figure>
+  <figure class="wall__item">
+    <img src="../../assets/derived/wall/hylics2.webp" alt="Hylics 2" loading="lazy" decoding="async" width="1000" height="562">
+    <figcaption>
+      <span class="wall__title">Hylics 2</span>
+      <span class="wall__source">Mason Lindroth</span>
       
     </figcaption>
   </figure>
@@ -95,6 +127,14 @@
     </figcaption>
   </figure>
   <figure class="wall__item">
+    <img src="../../assets/derived/wall/zurbaranstfrancis.webp" alt="Saint Francis in Meditation" loading="lazy" decoding="async" width="1000" height="1856">
+    <figcaption>
+      <span class="wall__title">Saint Francis in Meditation</span>
+      <span class="wall__source">Francisco de Zurbarán</span>
+      
+    </figcaption>
+  </figure>
+  <figure class="wall__item">
     <img src="../../assets/derived/wall/rainworldbulb.webp" alt="Rain World" loading="lazy" decoding="async" width="736" height="489">
     <figcaption>
       <span class="wall__title">Rain World</span>
@@ -127,15 +167,12 @@
     </figcaption>
   </figure>
 </div>
-<nav class="pager" aria-label="More entries">
-  <a class="pager__prev" href="../me/"><span class="pager__dir">← Previous</span><span class="pager__title">About me</span></a>
-  
-</nav>
+
 </article>
 </div>
 </main>
 <script src="../../assets/js/main.js" defer></script>
 
-
+<script type="module" src="../../assets/js/backdrop.js"></script>
 </body>
 </html>

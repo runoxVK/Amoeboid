@@ -47,15 +47,20 @@ const SITE = {
   ],
 };
 
-/** The influences wall. `note` comes from content/about/influences.md. */
+/** The influences wall (Art). `note` comes from content/art/influences.md. */
 const INFLUENCES = [
   { file: 'ROR2SeekersArt.webp', title: 'Risk of Rain 2',  source: 'Hopoo Games' },
   { file: 'ROR2Ukelele.webp',    title: 'Risk of Rain 2',  source: 'Chris Christodoulou — soundtrack' },
+  { file: 'ROR2Soundtrack.webp', title: 'Risk of Rain 2',  source: 'Chris Christodoulou — original soundtrack' },
+  { file: 'ROR2SurvivorsOfTheVoid.webp', title: 'Survivors of the Void', source: 'Risk of Rain 2 expansion' },
   { file: 'KenshiConcept.webp',  title: 'Kenshi',          source: 'Lo-Fi Games' },
+  { file: 'NoitaTitle.webp',     title: 'Noita',           source: 'Nolla Games' },
+  { file: 'Hylics2.webp',        title: 'Hylics 2',        source: 'Mason Lindroth' },
   { file: 'MIHArt.webp',         title: 'Made in Heaven',  source: "JoJo's Bizarre Adventure" },
   { file: 'whitesnakeArt.webp',  title: 'Whitesnake',      source: "JoJo's Bizarre Adventure" },
   { file: 'MandomArt.webp',      title: 'Mandom',          source: "JoJo's Bizarre Adventure" },
   { file: 'ArcaneConcept.webp',  title: 'Arcane',          source: 'Fortiche / Riot Games' },
+  { file: 'ZurbaranStFrancis.webp', title: 'Saint Francis in Meditation', source: 'Francisco de Zurbarán' },
   { file: 'RainworldBulb.webp',  title: 'Rain World',      source: 'Videocult' },
   { file: 'SubShroom.webp',      title: 'Subnautica',      source: 'Unknown Worlds' },
   { file: 'SLIcon.webp',         title: 'Sister Location', source: "Five Nights at Freddy's" },
@@ -364,12 +369,12 @@ function lastImageIn(entry, width) {
 }
 
 /**
- * Card / hero image for an entry, in order of preference:
+ * A cover chosen on purpose — the artwork at the top of a project page:
  *   1. `cover: Name.png` in the file  →  assets/images/Name.png
  *   2. assets/thumbnails/<same-name-as-the-md>.<ext>
- *   3. the last image embedded in the document itself
+ * Null if there is neither: the page then starts straight with its text.
  */
-function coverFor(entry, width = 900) {
+function artworkFor(entry, width = 900) {
   if (entry.cover) {
     const name = entry.cover.split(/[/\\]/).pop().trim();
     for (const dir of ['images', 'thumbnails']) {
@@ -380,7 +385,12 @@ function coverFor(entry, width = 900) {
     }
     console.log('  ! cover not found for ' + entry.file + ': ' + entry.cover);
   }
-  return thumbFor(entry, width) || lastImageIn(entry, width);
+  return thumbFor(entry, width);
+}
+
+/** Any picture for an entry — its artwork, else the last image in the document (for link previews). */
+function coverFor(entry, width = 900) {
+  return artworkFor(entry, width) || lastImageIn(entry, width);
 }
 
 /** A one-off image in assets/images/ referenced by name, e.g. "MusicCover". */
@@ -537,10 +547,10 @@ const tracks = exists(MUSIC_DIR)
       })
   : [];
 
-// ── Influence notes (optional, from content/about/influences.md) ──
+// ── Influence notes (optional, from content/art/influences.md) ──
 const influenceNotes = {};
 {
-  const f = path.join(CONTENT, 'about', 'influences.md');
+  const f = path.join(CONTENT, 'art', 'influences.md');
   if (exists(f)) {
     for (const line of fs.readFileSync(f, 'utf8').split('\n')) {
       const m = line.match(/^\s*([\w.\-]+\.(?:webp|png|jpe?g)):\s*(.*)$/i);
@@ -650,6 +660,9 @@ const tree = [
             divider: i === 0 ? g.title : undefined,
           }))),
         ] },
+      ...(influences.length ? [{ key: 'influences', title: 'Influences', href: 'art/influences/',
+        kind: 'Art', meta: plural(influences.length, 'piece'),
+        description: 'Work that shaped how I make things.' }] : []),
     ] },
 
   { key: 'projects', title: 'Projects', emblem: emblemFor('projects'),
@@ -692,9 +705,6 @@ const tree = [
   { key: 'about', title: 'About', about: SITE.tagline,
     children: [
       { key: 'me', title: 'About me', href: 'about/me/', kind: 'About', description: SITE.whoami },
-      ...(influences.length ? [{ key: 'influences', title: 'Influences', href: 'about/influences/',
-        kind: 'About', meta: plural(influences.length, 'piece'),
-        description: 'Work that shaped how I make things.' }] : []),
     ] },
 ];
 
@@ -742,10 +752,11 @@ for (const s of tree.filter(x => x.children)) {
 // ── Projects ──────────────────────────────────────────
 projects.forEach((p, i) => {
   const r = body(p.bodyMd, 2);
-  const hero = coverFor(p, 1400);
+  // Only real artwork goes at the top; photos and screenshots live inside the write-up.
+  const hero = artworkFor(p, 1400);
   writePage(`projects/${p.slug}/index.html`, T.shell({
     title: p.title, description: p.description, at: `projects/${p.slug}`, section: 'projects',
-    place: placeOf(`projects/${p.slug}/`), site: siteFor(2), ogImage: hero,
+    place: placeOf(`projects/${p.slug}/`), site: siteFor(2), ogImage: hero || coverFor(p, 1400),
     main: T.article({
       kind: projectGroups.find(g => g.items.includes(p)).title,
       title: p.title, description: p.description,
@@ -833,7 +844,7 @@ loreSequence.forEach((l, i) => {
   }));
 });
 
-// ── About: about me, and the influences ───────────────
+// ── About me ──────────────────────────────────────────
 {
   const r = intro ? body(intro.bodyMd, 2) : { html: '' };
   const facts = [
@@ -845,20 +856,20 @@ loreSequence.forEach((l, i) => {
                           'James Primate · From Grotto · 21 Hertz' },
     { k: 'Contact',    html: '<a href="mailto:kaushal.v@northeastern.edu">kaushal.v@northeastern.edu</a>' },
   ];
-  const hasWall = influences.length > 0;
-
   writePage('about/me/index.html', T.shell({
     title: 'About me', description: SITE.tagline, at: 'about/me', section: 'about',
     place: placeOf('about/me/'), site: siteFor(2),
     main: T.reroot(T.aboutMe({
       introHtml: r.html, facts, links: siteFor(2).links,
-      next: hasWall ? { title: 'Influences', href: '../influences/' } : null,
     }), 2),
   }));
+}
 
-  if (hasWall) writePage('about/influences/index.html', T.shell({
+// ── Art: the influences wall ──────────────────────────
+if (influences.length) {
+  writePage('art/influences/index.html', T.shell({
     title: 'Influences', description: 'Work that shaped how Vivaan Kaushal makes things.',
-    at: 'about/influences', section: 'about', place: placeOf('about/influences/'), site: siteFor(2),
+    at: 'art/influences', section: 'art', place: placeOf('art/influences/'), site: siteFor(2),
     ogImage: influences[0].src,
     main: T.influences({
       influences: influences.map(i => ({
@@ -867,7 +878,6 @@ loreSequence.forEach((l, i) => {
         w: (dimensions[i.src] || {}).w,
         h: (dimensions[i.src] || {}).h,
       })),
-      prev: { title: 'About me', href: '../me/' },
     }),
   }));
 }
