@@ -47,8 +47,8 @@ tree in `build.js` (`const tree`) — a new entry appears in it automatically. E
 also has its own page (for links from elsewhere), which reads full width under a file
 path, with **Close** back to the browser.
 
-Every entry sits on a "sheet" — a dark woven-canvas panel (`assets/textures/canvas.webp`,
-a seamless tile) — so text never sits straight on the moving background. About has no
+Every entry sits on a "sheet" — a slab of dark clay (`assets/textures/clay.webp`, a
+seamless tile) — so text never sits straight on the moving background. About has no
 shape, so its browser opens on About me (`/about/me/`). The Influences wall is in Art
 (`/art/influences/`).
 
@@ -66,10 +66,8 @@ they are animated, floated and given their labels by `assets/home/home.js`. Rebu
 **A project.** Drop a `.md` file in `content/projects/software/`, `hardware/` or
 `gamedev/`. The categories and their order are `PROJECT_GROUPS` in `build.js`.
 For cover artwork, add `assets/thumbnails/<same-name>.<ext>` (or a `cover:` line). It
-shows on its own card above the write-up, labelled **Inspiration** — art in the spirit of
-the project, not the project itself. A GIF stays animated. Without one the page starts
-straight with its text; photos and screenshots of the project belong inside the
-write-up. Rebuild.
+opens the write-up, under the title. A GIF stays animated. Without one the page starts
+straight with its text. Rebuild.
 
 Projects are listed in filename order, so the `(1)` `(2)` `(3)` prefix sets their
 position — editing a file never moves it. Give a new project the next number, or
@@ -111,7 +109,7 @@ rendered page:
 | `title:` | Overrides the title derived from the filename |
 | `description:` | Card blurb and `<meta name="description">` |
 | `status:` | Badge on the card (e.g. `status: Dev paused`; anything matching *cancel* also greys the card out) |
-| `cover:` | Cover artwork for a project, shown as an Inspiration card above the write-up — a filename in `assets/images/` or `assets/thumbnails/` |
+| `cover:` | Cover artwork for a project, at the top of its write-up — a filename in `assets/images/` or `assets/thumbnails/` |
 | `tags:` | Comma-separated chips |
 
 A project page shows a cover only when one is set (`cover:` or a matching
@@ -169,7 +167,7 @@ lib/markdown.js     Obsidian markdown → HTML
 lib/templates.js    page shells and section layouts (and the home page)
 lib/kit.js          the grid every ASCII shape draws into (browser-only)
 ASCIIShapes/        the floating shapes on the home page, one per section
-assets/home/        the home page: CRT power-on, starfield, shapes, hover labels
+assets/home/        the home page: starfield, floating shapes, hover labels
 assets/css/main.css every page but home: the void, IBM Plex, one accent per section
 assets/js/main.js   photo viewer, contents highlighting (enhancement only)
 assets/js/browser.js the column browser on /art/, /projects/ and /other/

@@ -1,11 +1,10 @@
 /* ═══════════════════════════════════════════════════════
    home.js — the void.
-   A CRT power-on, a slow ASCII starfield, and one floating ASCII shape per
-   section. Each <a class="shape"> in the page names its shape module in
+   A slow ASCII starfield and one floating ASCII shape per section. Each <a class="shape"> in the page names its shape module in
    data-src; that module is loaded, animated on a canvas and drifted through space.
    ═══════════════════════════════════════════════════════ */
 
-import { GLYPH_FONT, loadShape as importShape, noiseField, drawFrame } from '../js/ascii.js';
+import { GLYPH_FONT, loadShape as importShape, drawFrame } from '../js/ascii.js';
 
 const TAU = Math.PI * 2;
 const root = document.documentElement;
@@ -16,37 +15,6 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = (cur, target, rate, dt) => cur + (target - cur) * (1 - Math.exp(-rate * dt));
-
-// ── Boot ──────────────────────────────────────────────
-// The head script has already added .is-booting on a first visit this session.
-
-const booting = root.classList.contains('is-booting');
-const screenEl = voidEl.querySelector('.void__screen');
-const bootAnim = booting ? screenEl.getAnimations()[0] : null;
-const bootStart = bootAnim && bootAnim.startTime != null ? bootAnim.startTime : performance.now();
-/** When shapes begin to materialise: just after the tube opens. */
-let revealAt = booting ? bootStart + 1050 : performance.now() + 120;
-
-function endBoot() {
-  if (!root.classList.contains('is-booting')) return;
-  root.classList.remove('is-booting');
-  try { sessionStorage.setItem('vk-booted', '1'); } catch (_) {}
-}
-if (booting) {
-  screenEl.addEventListener('animationend', endBoot, { once: true });
-  // Any key or click skips straight to the void.
-  const skip = () => {
-    if (!root.classList.contains('is-booting')) return;
-    for (const el of [screenEl, document.querySelector('.crt__beam')]) {
-      for (const a of el ? el.getAnimations() : []) a.finish();
-    }
-    endBoot();
-    revealAt = Math.min(revealAt, performance.now());
-    for (const s of shapes) s.revealStart = Math.min(s.revealStart, performance.now());
-  };
-  addEventListener('keydown', skip, { once: true });
-  addEventListener('pointerdown', skip, { once: true });
-}
 
 // ── Pointer (for parallax) ────────────────────────────
 
@@ -116,11 +84,9 @@ async function loadShape(el, i) {
     ctx: canvas.getContext('2d'),
     pal: meta.palette,
     fps: meta.fps || 30,
-    noise: noiseField(meta.cols * meta.rows, i + 7),
     t: 2 + i * 3.3,              // own clock, so shapes are never in step
     speed: 1, acc: 1,
     hover: 0,
-    revealStart: Infinity,
     // float: a slow Lissajous wander, different for each shape
     wx: TAU / (13 + i * 4.1), wy: TAU / (9.5 + i * 2.7), ph: i * 1.9,
     depth: 1 + i * 0.35,
@@ -175,9 +141,7 @@ function drawShape(s, now) {
   const ctx = s.ctx;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, s.w, s.h);
-  if (now < s.revealStart) return;               // not arrived yet
-  const reveal = clamp((now - s.revealStart) / 1100, 0, 1);
-  drawFrame(ctx, s.render(s.t), s.pal, s.cw, { reveal, noise: s.noise, now });
+  drawFrame(ctx, s.render(s.t), s.pal, s.cw);
 }
 
 // ── Labels: the name decodes out of noise ─────────────
@@ -219,11 +183,7 @@ function setActive(s) {
 let lastNow = performance.now();
 let clock = 0;
 
-let arrived = false;
-
 function tick(now) {
-  // the about-me fades in once the shapes have begun to arrive
-  if (!arrived && now >= revealAt + 500) { arrived = true; voidEl.classList.add('is-arrived'); }
 
   const dt = Math.min(0.1, (now - lastNow) / 1000);
   lastNow = now;
@@ -240,10 +200,9 @@ function tick(now) {
     s.speed = ease(s.speed, on ? 1.7 : active ? 0.45 : 1, 3, dt);
     if (!still) s.t += dt * s.speed;
 
-    const revealing = now < s.revealStart + 1100;
     s.acc += dt;
-    if (s.acc >= 1 / s.fps || (revealing && now >= s.revealStart)) {
-      s.acc = still && !revealing ? -Infinity : 0;   // reduced motion: draw once, then hold
+    if (s.acc >= 1 / s.fps) {
+      s.acc = still ? -Infinity : 0;           // reduced motion: draw once, then hold
       drawShape(s, now);
     }
 
@@ -269,7 +228,6 @@ loaded.forEach((r, i) => {
 if (shapes.length) {
   seedStars();
   layout();
-  shapes.forEach((s, k) => { s.revealStart = Math.max(revealAt, performance.now()) + k * 260; });
   voidEl.classList.add('is-live');
 
   for (const s of shapes) {
@@ -277,13 +235,6 @@ if (shapes.length) {
     s.el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && active === s) setActive(null); });
     s.el.addEventListener('focus', () => setActive(s));
     s.el.addEventListener('blur', () => { if (active === s) setActive(null); });
-  }
-  // On touch screens the labels are always shown — decode them as the shapes arrive.
-  if (matchMedia('(hover: none)').matches) {
-    shapes.forEach((s) => {
-      const wait = Math.max(0, s.revealStart - performance.now()) + 500;
-      decode(s.name, wait);
-    });
   }
 
   let resizeRaf = 0;
@@ -294,5 +245,4 @@ if (shapes.length) {
   requestAnimationFrame((now) => { lastNow = now; tick(now); });
 } else {
   root.classList.add('void-fallback');
-  endBoot();
 }

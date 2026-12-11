@@ -755,19 +755,17 @@ for (const s of tree.filter(x => x.children)) {
 // ── Projects ──────────────────────────────────────────
 projects.forEach((p, i) => {
   const r = body(p.bodyMd, 2);
-  // Cover artwork sits on its own card above the write-up, labelled as inspiration;
-  // photos and screenshots of the project itself live inside the write-up.
-  const art = artworkFor(p, 1000);
+  // Cover artwork, when one is set, opens the write-up under its title.
+  const hero = artworkFor(p, 1400);
   writePage(`projects/${p.slug}/index.html`, T.shell({
     title: p.title, description: p.description, at: `projects/${p.slug}`, section: 'projects',
-    place: placeOf(`projects/${p.slug}/`), site: siteFor(2), ogImage: art || coverFor(p, 1400),
-    inspo: art ? { src: T.rel(2) + art, alt: `Inspiration art for ${p.title}`,
-                   w: (dimensions[art] || {}).w, h: (dimensions[art] || {}).h } : null,
+    place: placeOf(`projects/${p.slug}/`), site: siteFor(2), ogImage: hero || coverFor(p, 1400),
     main: T.article({
       kind: projectGroups.find(g => g.items.includes(p)).title,
       title: p.title, description: p.description,
       specs: p.specs, links: p.links,
       body: r.html, headings: r.headings,
+      hero: hero ? T.rel(2) + hero : null,
       ...neighbours(projects, i),
     }),
   }));

@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════
-   home.css — the void. A dark screen, a CRT power-on, and
-   ASCII shapes floating in space. Nothing else.
+   home.css — the void. A dark screen and ASCII shapes
+   floating in space. Nothing else.
    ═══════════════════════════════════════════════════════ */
 
 :root {
@@ -116,13 +116,7 @@ html, body {
   font: 400 11px/1.65 var(--mono);
   letter-spacing: .05em;
   color: rgba(233, 230, 220, .5);
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity 1.4s ease, transform 1.4s ease;
 }
-.void.is-arrived .whoami,
-.void-fallback .whoami,
-html:not(.js) .whoami { opacity: 1; transform: none; }
 
 .whoami p { margin: 0; }
 .whoami__name {
@@ -160,46 +154,6 @@ html:not(.js) .whoami { opacity: 1; transform: none; }
 }
 .void__vignette {
   background: radial-gradient(ellipse at 50% 50%, transparent 52%, rgba(0, 0, 0, .7) 100%);
-}
-
-/* ── CRT power-on ───────────────────────────────────── */
-
-.crt {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  z-index: 10;
-}
-.crt__beam {
-  width: 0; height: 0;
-  opacity: 0;
-  background: #f2f8ff;
-  box-shadow: 0 0 14px 3px rgba(185, 222, 255, .9), 0 0 70px 18px rgba(120, 175, 255, .35);
-}
-
-.is-booting .crt__beam  { animation: crt-beam 1.6s cubic-bezier(.3, .6, .2, 1) forwards; }
-.is-booting .void__screen { animation: crt-screen 1.6s linear both; }
-
-/* a dot of light → a line across the tube → the screen opens */
-@keyframes crt-beam {
-  0%   { width: 0;     height: 0;     opacity: 0; border-radius: 50%; }
-  9%   { width: 5px;   height: 5px;   opacity: 1; border-radius: 50%; }
-  17%  { width: 5px;   height: 5px;   opacity: 1; border-radius: 50%; }
-  33%  { width: 100vw; height: 2px;   opacity: 1; border-radius: 0; }
-  40%  { width: 100vw; height: 2px;   opacity: 1; border-radius: 0; }
-  50%  { width: 100vw; height: 100vh; opacity: .85; border-radius: 0; }
-  100% { width: 100vw; height: 100vh; opacity: 0;  border-radius: 0; }
-}
-@keyframes crt-screen {
-  0%, 44% { opacity: 0; transform: scaleY(.006); filter: brightness(5) blur(2px); }
-  52%     { opacity: 1; transform: scaleY(1);    filter: brightness(2.6) blur(1px); }
-  60%     { opacity: .55; }
-  64%     { opacity: 1; }
-  70%     { opacity: .8; }
-  74%     { opacity: 1; }
-  100%    { opacity: 1; transform: none; filter: none; }
 }
 
 /* ── Without the live scene: plain links ───────────────

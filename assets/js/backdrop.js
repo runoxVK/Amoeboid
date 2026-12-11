@@ -39,7 +39,7 @@ function start({ meta, render }) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.translate(ox, oy);
-    drawFrame(ctx, render(t), meta.palette, cw, { map: BLOCKS_TO_ASCII, now });
+    drawFrame(ctx, render(t), meta.palette, cw, { map: BLOCKS_TO_ASCII });
   }
 
   function tick(now) {

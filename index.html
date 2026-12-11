@@ -14,17 +14,13 @@
 <meta property="og:image" content="assets/derived/wall/ror2seekersart.webp">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script>
-/* Before first paint: power the tube on once per visit, and fall back to plain
-   links if the shapes have not appeared within a few seconds. */
+/* Before first paint: fall back to plain links if the shapes have not appeared
+   within a few seconds. */
 (function () {
   var d = document.documentElement;
   d.classList.add('js');
-  try {
-    if (!sessionStorage.getItem('vk-booted') &&
-        !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('is-booting');
-  } catch (_) {}
   setTimeout(function () {
-    if (!document.querySelector('.void.is-live')) { d.classList.add('void-fallback'); d.classList.remove('is-booting'); }
+    if (!document.querySelector('.void.is-live')) d.classList.add('void-fallback');
   }, 4000);
 })();
 </script>
@@ -66,6 +62,5 @@
   <div class="void__scan" aria-hidden="true"></div>
   <div class="void__vignette" aria-hidden="true"></div>
 </main>
-<div class="crt" aria-hidden="true"><div class="crt__beam"></div></div>
 </body>
 </html>

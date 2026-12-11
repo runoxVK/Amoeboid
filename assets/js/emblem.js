@@ -5,7 +5,7 @@
    mounts its own with mountEmblem() once they are in the document.
    ═══════════════════════════════════════════════════════ */
 
-import { loadShape, noiseField, drawFrame } from './ascii.js';
+import { loadShape, drawFrame } from './ascii.js';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -18,7 +18,6 @@ for (const canvas of document.querySelectorAll('canvas.emblem[data-src]')) mount
 async function start(canvas) {
   const { meta, render } = await loadShape(canvas.dataset.src);
   const ctx = canvas.getContext('2d');
-  const noise = noiseField(meta.cols * meta.rows, 3);
   const fps = meta.fps || 30;
   let cw = 0, w = 0, h = 0, dpr = 1, box = 0;
   let last = 0, t = 1.5;
@@ -48,17 +47,15 @@ async function start(canvas) {
   });
   size();
 
-  const born = performance.now();
   function frame(now) {
-    const reveal = Math.min(1, (now - born) / 900);
-    if (visible && box && (now - last >= 1000 / fps || reveal < 1)) {
+    if (visible && box && now - last >= 1000 / fps) {
       if (!still) t += Math.min(0.1, (now - (last || now)) / 1000);
       last = now;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, box, box);
       ctx.translate((box - w) / 2, (box - h) / 2);      // centre the grid in the square
-      drawFrame(ctx, render(t), meta.palette, cw, { reveal: still ? 1 : reveal, noise, now });
-      if (still && reveal >= 1) { stopped = true; return; }   // reduced motion: one still frame
+      drawFrame(ctx, render(t), meta.palette, cw);
+      if (still) { stopped = true; return; }   // reduced motion: one still frame
     }
     requestAnimationFrame(frame);
   }
