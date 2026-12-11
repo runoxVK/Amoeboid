@@ -172,6 +172,8 @@ assets/css/main.css every page but home: the void, IBM Plex, one accent per sect
 assets/js/main.js   photo viewer, contents highlighting (enhancement only)
 assets/js/browser.js the column browser on /art/, /projects/ and /other/
 assets/js/backdrop.js a section's faint ASCII background
+assets/js/cursor.js the animated Stand Arrow cursor, on every page
+assets/cursor/      its frames, unpacked from stand-arrow.ani (browsers don't play .ani)
 assets/js/ascii.js  loads and draws the ASCII shapes (home page and section emblems)
 assets/js/emblem.js a section's shape spinning beside its title
 ```

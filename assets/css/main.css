@@ -410,7 +410,8 @@ img { max-width: 100%; height: auto; display: block; }
 /* ── Entries ────────────────────────────────────────── */
 
 .hero { margin: 0 0 clamp(36px, 6vw, 64px); }
-.hero img { width: 100%; max-height: min(70vh, 640px); object-fit: cover; }
+/* artwork is shown whole, never cropped: wide pieces fill the width, tall ones keep their height */
+.hero img { width: auto; max-width: 100%; height: auto; max-height: min(72vh, 680px); }
 
 @media (min-width: 1100px) {
   .entry__body.has-toc {
