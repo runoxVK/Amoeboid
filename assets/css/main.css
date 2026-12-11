@@ -141,6 +141,43 @@ img { max-width: 100%; height: auto; display: block; }
     0 28px 70px -24px rgba(0, 0, 0, .85);
 }
 
+/* Cover artwork: a framed print beside the sheet, never on it, labelled as
+   inspiration so it isn't read as a picture of the project itself. */
+.inspo {
+  display: flex; align-items: flex-end; gap: 22px;
+  margin-top: clamp(20px, 3vw, 36px);
+}
+.inspo__art {
+  display: block;
+  width: auto; height: auto;
+  max-width: min(100%, 440px);
+  max-height: 300px;
+  padding: 8px;
+  border: 1px solid rgba(233, 230, 220, .1);
+  background: rgba(233, 230, 220, .03);
+}
+.inspo__label {
+  margin: 0;
+  max-width: 24ch;
+  font: 400 11px/1.65 var(--mono);
+  letter-spacing: .05em;
+  color: var(--dim);
+}
+.inspo__label span {
+  display: block;
+  margin-bottom: 6px;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.inspo + .sheet { margin-top: 24px; }
+.pv-doc .inspo { margin-top: 0; }
+@media (max-width: 640px) {
+  .inspo { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .inspo__art { max-height: 240px; }
+  .inspo__label { max-width: none; }
+}
+
 /* ── Page head ──────────────────────────────────────── */
 
 .head {
@@ -720,6 +757,7 @@ audio { display: block; width: 100%; height: 40px; }
 }
 .pv-layer.is-doc { display: block; padding-top: clamp(20px, 2.5vw, 32px); }
 .pv-doc .sheet { margin-top: 0; }
+.pv-doc .inspo + .sheet { margin-top: 24px; }
 .pv-layer.is-leaving { position: absolute; left: 0; right: 0; pointer-events: none; }
 /* A section on its own shows its shape, as on the home page. */
 .preview--section { flex: 1; display: grid; place-content: center; justify-items: center; text-align: center; }

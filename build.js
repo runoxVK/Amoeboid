@@ -187,13 +187,16 @@ async function runDerivations() {
 
     mkdirp(path.dirname(job.outAbs));
     try {
-      const info = await sharp(job.srcAbs)
+      // GIFs keep every frame: an animated GIF becomes an animated WebP.
+      const animated = /\.gif$/i.test(job.srcAbs);
+      const info = await sharp(job.srcAbs, animated ? { animated: true } : undefined)
         .rotate()
         .resize({ width: job.width, withoutEnlargement: true })
         .webp({ quality: job.quality, effort: 4 })
         .toFile(job.outAbs);
-      manifest[job.outRel] = { w: info.width, h: info.height };
-      dimensions[job.outRel] = { w: info.width, h: info.height };
+      const h = info.pageHeight || info.height;     // one frame's height, not the whole strip
+      manifest[job.outRel] = { w: info.width, h };
+      dimensions[job.outRel] = { w: info.width, h };
       made++;
       if (made % 25 === 0) process.stdout.write(`  … ${made} images\r`);
     } catch (err) {
@@ -752,17 +755,19 @@ for (const s of tree.filter(x => x.children)) {
 // ── Projects ──────────────────────────────────────────
 projects.forEach((p, i) => {
   const r = body(p.bodyMd, 2);
-  // Only real artwork goes at the top; photos and screenshots live inside the write-up.
-  const hero = artworkFor(p, 1400);
+  // Cover artwork sits on its own card above the write-up, labelled as inspiration;
+  // photos and screenshots of the project itself live inside the write-up.
+  const art = artworkFor(p, 1000);
   writePage(`projects/${p.slug}/index.html`, T.shell({
     title: p.title, description: p.description, at: `projects/${p.slug}`, section: 'projects',
-    place: placeOf(`projects/${p.slug}/`), site: siteFor(2), ogImage: hero || coverFor(p, 1400),
+    place: placeOf(`projects/${p.slug}/`), site: siteFor(2), ogImage: art || coverFor(p, 1400),
+    inspo: art ? { src: T.rel(2) + art, alt: `Inspiration art for ${p.title}`,
+                   w: (dimensions[art] || {}).w, h: (dimensions[art] || {}).h } : null,
     main: T.article({
       kind: projectGroups.find(g => g.items.includes(p)).title,
       title: p.title, description: p.description,
       specs: p.specs, links: p.links,
       body: r.html, headings: r.headings,
-      hero: hero ? T.rel(2) + hero : null,
       ...neighbours(projects, i),
     }),
   }));

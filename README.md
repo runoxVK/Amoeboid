@@ -65,9 +65,11 @@ they are animated, floated and given their labels by `assets/home/home.js`. Rebu
 
 **A project.** Drop a `.md` file in `content/projects/software/`, `hardware/` or
 `gamedev/`. The categories and their order are `PROJECT_GROUPS` in `build.js`.
-For cover artwork at the top of the page, add `assets/thumbnails/<same-name>.<ext>` (or a
-`cover:` line). Without one the page starts straight with its text — photos and
-screenshots belong inside the write-up. Rebuild.
+For cover artwork, add `assets/thumbnails/<same-name>.<ext>` (or a `cover:` line). It
+shows on its own card above the write-up, labelled **Inspiration** — art in the spirit of
+the project, not the project itself. A GIF stays animated. Without one the page starts
+straight with its text; photos and screenshots of the project belong inside the
+write-up. Rebuild.
 
 Projects are listed in filename order, so the `(1)` `(2)` `(3)` prefix sets their
 position — editing a file never moves it. Give a new project the next number, or
@@ -109,7 +111,7 @@ rendered page:
 | `title:` | Overrides the title derived from the filename |
 | `description:` | Card blurb and `<meta name="description">` |
 | `status:` | Badge on the card (e.g. `status: Dev paused`; anything matching *cancel* also greys the card out) |
-| `cover:` | Cover artwork at the top of a project page — a filename in `assets/images/` or `assets/thumbnails/` |
+| `cover:` | Cover artwork for a project, shown as an Inspiration card above the write-up — a filename in `assets/images/` or `assets/thumbnails/` |
 | `tags:` | Comma-separated chips |
 
 A project page shows a cover only when one is set (`cover:` or a matching
